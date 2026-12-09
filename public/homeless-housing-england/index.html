@@ -47,25 +47,34 @@ table{border-collapse:collapse;width:100%;font-size:14px}th,td{padding:9px 8px;b
 
 <style>
 .hero{padding:clamp(40px,7vw,96px) max(5vw,16px) clamp(32px,5vw,64px)}
-.hero h1{font-size:clamp(36px,5.4vw,64px);max-width:21ch;letter-spacing:-.01em}
 .hero .dek{font-size:19px;max-width:64ch}
 .kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));border-top:3px solid var(--ink);margin-top:34px}
 .kpi{padding:18px 20px 18px 0;border-right:1px solid var(--rule);margin-right:20px}.kpi:last-child{border-right:0}
 .kpi b{display:block;font:700 clamp(34px,4vw,48px)/1.05 "Source Serif 4",Georgia,serif;font-variant-numeric:tabular-nums}
 .kpi span{font-size:14px;color:var(--mute)}.kpi i{font-style:normal;font-weight:600;color:var(--slate);font-size:13px;display:block;margin-top:6px}
 .meta{font-size:13px;color:var(--mute);margin-top:18px}
+.hero h1.law{font:500 clamp(22px,2.7vw,32px)/1.38 "Source Serif 4",Georgia,serif;max-width:52ch;letter-spacing:0;border-left:4px solid var(--red);padding-left:20px}
+.hero h1.law em{font-style:normal;color:var(--red);font-weight:700}.hero h1.law .sec{display:inline-block;font:700 13px/1 Inter,sans-serif;background:var(--ink);color:var(--bg);padding:5px 8px;margin-right:8px;vertical-align:4px}
+.who3{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:24px;margin:30px 0 8px}.who3 div{border-top:2px solid var(--ink);padding-top:12px}.who3 b{display:block;font:600 19px/1.2 "Source Serif 4",Georgia,serif;margin-bottom:6px}.who3 p{margin:0;color:var(--mute);font-size:15px}
+.hero h2.cons{font-size:clamp(22px,2.6vw,30px);margin:38px 0 0;max-width:52ch}
+
 </style>
 <header class="hero" id="top"><div class="wrap">
-  <div class="kicker">Data report · official figures to June 2026</div>
-  <h1 class="rv">Councils in England now spend £8m a day housing homeless households, much of it in B&Bs, hotels and rooms paid by the night</h1>
-  <p class="dek rv">When a household becomes homeless and qualifies for help, the council has a legal duty to house it. With too few homes available, councils fall back on temporary accommodation, and the most expensive kind is the B&B, the hotel and the room rented by the night. This report shows how big that bill has become, and where.</p>
+  <div class="kicker">The law · Housing Act 1996, Part 7 (England)</div>
+  <h1 class="law rv"><span class="sec">Section 188</span> When a council has reason to believe that someone may be homeless, eligible for help and in “priority need”, it <em>must</em> give them somewhere to stay straight away. <span class="sec">Section 193</span> then obliges it to keep housing them until a settled home can be offered.</h1>
+  <div class="who3 rv">
+    <div><b>Who must be housed</b><p>Households in “priority need” (section 189): families with children, pregnant women, people made homeless by an emergency such as a fire or flood, and people who are vulnerable, for example through illness, disability, old age or domestic abuse.</p></div>
+    <div><b>Who may not be</b><p>Single adults who are not in priority need. The council must still help them find a home (section 189B), but it does not have to put a roof over their heads while it does.</p></div>
+    <div><b>Sleeping rough</b><p>No law obliges councils to take everyone off the street. Until 29 June 2026, sleeping rough was itself a crime under the Vagrancy Act 1824. In Scotland, every homeless person has had the right to accommodation since 2012.</p></div>
+  </div>
+  <h2 class="cons rv">The consequences: with too few homes, councils fill the gap with B&Bs, hotels and rooms paid by the night, and the bill keeps rising.</h2>
   <div class="kpis rv">
     <div class="kpi"><span>Spent on temporary accommodation, England 2025/26</span><b data-count="2.93" data-pre="£" data-suf="bn" data-dec="2">0</b><i>+88% in five years</i></div>
     <div class="kpi"><span>Households in temporary accommodation</span><b data-count="136280">0</b><i>record high, June 2026</i></div>
     <div class="kpi"><span>Children living in them</span><b data-count="178690">0</b><i>+3.7% in a year</i></div>
     <div class="kpi"><span>Spent on B&Bs and hotels, 2025/26</span><b data-count="823" data-pre="£" data-suf="m">0</b><i>+89% in five years</i></div>
   </div>
-  <p class="meta">Figures are in pounds sterling (£) and are official unless marked “derived”, which means we calculated them from official numbers. England’s data is most complete; Scotland, Wales and Northern Ireland publish their own, shown in section 04.</p>
+  <p class="meta">Figures are in pounds sterling (£) and are official unless marked “derived”, which means we calculated them from official numbers. England’s data is most complete; Scotland, Wales and Northern Ireland publish their own, shown in section 05.</p>
 </div></header>
 
 <style>
@@ -258,6 +267,9 @@ footer{padding:28px max(5vw,16px);border-top:3px solid var(--ink);font-size:13px
   <h2>How this report was made</h2>
   <p class="dek">Every figure comes from an official statistic or a report quoting one. City spending comes straight from each council’s 2025/26 return to the government (RO4); monthly and daily figures divide it by 12 and 365. Where we calculated other numbers from official figures (a past quarter from a published change), they are marked “derived”.</p>
   <ul class="src-list">
+    <li><a href="https://www.legislation.gov.uk/ukpga/1996/52/part/VII">Housing Act 1996, Part 7 (sections 188, 189, 189B, 193)</a></li>
+    <li><a href="https://www.gov.uk/guidance/homelessness-code-of-guidance-for-local-authorities/chapter-15-accommodation-duties-and-powers">Homelessness Code of Guidance · Accommodation duties</a></li>
+    <li><a href="https://www.gov.uk/government/news/rough-sleeping-no-longer-a-crime-as-vagrancy-act-repealed">UK Government · Vagrancy Act repealed (29 June 2026)</a></li>
     <li><a href="https://www.gov.uk/government/statistics/statutory-homelessness-in-england-financial-year-2024-25">MHCLG · Statutory homelessness 2024-25, detailed local authority tables (age, sex, nationality, ethnicity)</a></li>
     <li><a href="https://www.gov.uk/government/statistics/local-authority-revenue-expenditure-and-financing-england-2025-to-2026-individual-local-authority-data-outturn">MHCLG · Revenue outturn RO4 2025/26, spending by council and type</a></li>
     <li><a href="https://www.gov.uk/government/statistics/statutory-homelessness-in-england-april-to-june-2026/statutory-homelessness-in-england-april-to-june-2026">MHCLG · Statutory homelessness in England, April–June 2026</a></li>
