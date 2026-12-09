@@ -74,8 +74,8 @@ table{border-collapse:collapse;width:100%;font-size:14px}th,td{padding:9px 8px;b
 </style>
 <section class="band" style="padding-top:0;border-top:0"><div class="wrap find rv">
   <div><b>Two-thirds goes on the costliest rooms</b><p>£1.78bn of England’s bill went on B&Bs and nightly-paid accommodation in 2025/26.</p></div>
-  <div><b>London carries most of it</b><p>£1.79bn, 61% of England’s bill, for about 199,000 people, roughly 1 Londoner in 45.</p></div>
-  <div><b>Birmingham and Manchester: most outside London</b><p>Nearly 30,000 homeless people between them; in both about 1 resident in 61.</p></div>
+  <div><b>London carries most of it</b><p>£1.79bn, 61% of England’s bill, for about 199,000 people, roughly 1 Londoner in 45 (2.2%).</p></div>
+  <div><b>Birmingham and Manchester: most outside London</b><p>Nearly 30,000 homeless people between them; in both about 1 resident in 61 (1.6%).</p></div>
   <div><b>Glasgow uses hotels nightly</b><p>Around 2,300 households in hotels or B&Bs, in breach of Scotland’s rules, thousands of times a year.</p></div>
 </div></section>
 
@@ -111,7 +111,7 @@ table{border-collapse:collapse;width:100%;font-size:14px}th,td{padding:9px 8px;b
     <button data-m="spend" aria-pressed="true">Spending 2025/26</button>
     <button data-m="bnb" aria-pressed="false">Spending on B&Bs and hotels</button>
     <button data-m="ta" aria-pressed="false">People in temporary accommodation</button>
-    <button data-m="rate" aria-pressed="false">Homeless per 1,000 residents</button>
+    <button data-m="rate" aria-pressed="false">% of residents homeless</button>
     <button data-m="total" aria-pressed="false">All homeless people</button>
   </div>
   <p class="src" style="margin:0 0 8px">Click a city to open it. Click the open city again to hide it from the chart.</p>
@@ -129,7 +129,7 @@ table{border-collapse:collapse;width:100%;font-size:14px}th,td{padding:9px 8px;b
     <div><h3>What the city figures count</h3>
       <p>People figures are people, adults and children, in households that the council has found homeless and placed in temporary accommodation, as at 30 June 2025. They come from Shelter’s analysis of the government’s official table TA1, the most complete city-by-city count available.</p>
       <p>“All homeless people” adds those who found their own temporary place or are “homeless at home”, and people counted sleeping rough in autumn 2024. Rough sleeping counts are known to be undercounts.</p>
-      <p>Spending figures are each council’s own return to the government for 2025/26 (Revenue Outturn RO4), split into B&Bs and hotels, nightly-paid rooms, private leased homes, hostels, council and housing association homes, other, and administration. The net cost is what is left after rent and housing benefit are recovered.</p><p class="src">Leeds reported £0 on these lines. London is the sum of its 33 councils. People figures for Brighton and Hove are from March 2025.</p></div>
+      <p>Spending figures are each council’s own return to the government for 2025/26 (Revenue Outturn RO4), split into B&Bs and hotels, nightly-paid rooms, private leased homes, hostels, council and housing association homes, other, and administration. The net cost is what is left after rent and housing benefit are recovered.</p><p><b>“1 in 45 residents (2.2%)”</b> means that out of every 45 people living in that city, 1 is homeless. The smaller the first number, the worse the situation. It is Shelter’s calculation: all homeless people divided by the city’s population (ONS).</p><p class="src">Leeds reported £0 on these lines. London is the sum of its 33 councils. People figures for Brighton and Hove are from March 2025.</p></div>
   </div>
 </div></section>
 
@@ -296,23 +296,23 @@ footer{padding:28px max(5vw,16px);border-top:3px solid var(--ink);font-size:13px
 /* people in council-arranged TA, self-arranged/homeless at home, rough sleeping, total, rate 1 in X — Shelter, 30 June 2025 */
 const C=[
  {id:'london',n:'London',reg:'London',lat:51.51,lon:-0.13,ta:199190,self:2079,rough:1318,total:202587,r:45,big:1,
-  note:['About 75,000 households, more than half of all England’s households in temporary accommodation. London boroughs spent about £5.5m a day on homelessness in 2024/25, up from £4.2m the year before.','Newham has the highest rate in the country: 1 person in 18. With more than 7,500 households in temporary accommodation, the council says it costs over £100m a year. Westminster (1 in 21) and Lambeth (1 in 26) follow.']},
+  note:['About 75,000 households, more than half of all England’s households in temporary accommodation. London boroughs spent about £5.5m a day on homelessness in 2024/25, up from £4.2m the year before.','Newham has the highest rate in the country: 1 person in 18 (5.6%). With more than 7,500 households in temporary accommodation, the council says it costs over £100m a year. Westminster (1 in 21, 4.8%) and Lambeth (1 in 26, 3.8%) follow.']},
  {id:'birmingham',n:'Birmingham',reg:'West Midlands',lat:52.49,lon:-1.89,ta:19459,self:0,rough:59,total:19518,r:61,big:1,
-  note:['The second-largest number of households in temporary accommodation of any council in England. About 1 resident in 61 was homeless in mid-2025.','The Ombudsman has repeatedly found the council kept families in B&Bs far beyond the legal six-week limit, in one case for 58 weeks.']},
+  note:['The second-largest number of households in temporary accommodation of any council in England. About 1 resident in 61 (1.6%) was homeless in mid-2025.','The Ombudsman has repeatedly found the council kept families in B&Bs far beyond the legal six-week limit, in one case for 58 weeks.']},
  {id:'manchester',n:'Manchester',reg:'North West',lat:53.48,lon:-2.24,ta:8615,self:928,rough:46,total:9589,r:61,big:1,
-  note:['About 1 resident in 61 homeless. Manchester cut B&B use sharply: from 808 households in February 2023 to 17 in September 2024, saving around £22.5m a year in gross costs.','Across Greater Manchester, temporary accommodation costs about £75m a year.']},
- {id:'bristol',n:'Bristol',reg:'South West',lat:51.45,lon:-2.59,ta:4313,self:0,rough:77,total:4390,r:113,big:1,note:['About 1 resident in 113 homeless in mid-2025.']},
+  note:['About 1 resident in 61 (1.6%) homeless. Manchester cut B&B use sharply: from 808 households in February 2023 to 17 in September 2024, saving around £22.5m a year in gross costs.','Across Greater Manchester, temporary accommodation costs about £75m a year.']},
+ {id:'bristol',n:'Bristol',reg:'South West',lat:51.45,lon:-2.59,ta:4313,self:0,rough:77,total:4390,r:113,big:1,note:['About 1 resident in 113 (0.9%) homeless in mid-2025.']},
  {id:'slough',n:'Slough',reg:'South East',lat:51.51,lon:-0.59,ta:3838,self:32,rough:36,total:3906,r:43,big:0,
-  note:['The highest rate outside London: about 1 resident in 43. The council forecast a £17.5m overspend for 2025/26, £15m of it from temporary accommodation and housing benefit.']},
- {id:'coventry',n:'Coventry',reg:'West Midlands',lat:52.41,lon:-1.51,ta:3715,self:0,rough:16,total:3731,r:99,big:1,note:['About 1 resident in 99 homeless in mid-2025.']},
- {id:'luton',n:'Luton',reg:'East of England',lat:51.88,lon:-0.42,ta:3642,self:32,rough:36,total:3710,r:64,big:0,note:['About 1 resident in 64, one of the highest rates outside London.']},
- {id:'brighton',n:'Brighton and Hove',reg:'South East',lat:50.82,lon:-0.14,ta:3383,self:4,rough:76,total:3463,r:82,big:0,note:['About 1 resident in 82. Figures for March 2025, as June 2025 data was not available.']},
- {id:'liverpool',n:'Liverpool',reg:'North West',lat:53.41,lon:-2.98,ta:3151,self:0,rough:47,total:3198,r:159,big:1,note:['About 1 resident in 159 homeless in mid-2025.']},
- {id:'nottingham',n:'Nottingham',reg:'East Midlands',lat:52.95,lon:-1.15,ta:2471,self:0,rough:56,total:2527,r:131,big:0,note:['About 1 resident in 131 homeless in mid-2025.']},
- {id:'leicester',n:'Leicester',reg:'East Midlands',lat:52.64,lon:-1.13,ta:2202,self:12,rough:61,total:2275,r:171,big:0,note:['About 1 resident in 171 homeless in mid-2025.']},
- {id:'leeds',n:'Leeds',reg:'Yorkshire',lat:53.80,lon:-1.55,ta:1553,self:0,rough:69,total:1622,r:521,big:0,note:['A large city with a low rate: about 1 resident in 521.']},
- {id:'sheffield',n:'Sheffield',reg:'Yorkshire',lat:53.38,lon:-1.47,ta:1494,self:4,rough:52,total:1550,r:376,big:0,note:['About 1 resident in 376 homeless in mid-2025.']},
- {id:'hastings',n:'Hastings',reg:'South East',lat:50.86,lon:0.57,ta:1468,self:2,rough:41,total:1511,r:60,big:0,note:['A small seaside town with one of England’s highest rates: about 1 resident in 60.']},
+  note:['The highest rate outside London: about 1 resident in 43 (2.3%). The council forecast a £17.5m overspend for 2025/26, £15m of it from temporary accommodation and housing benefit.']},
+ {id:'coventry',n:'Coventry',reg:'West Midlands',lat:52.41,lon:-1.51,ta:3715,self:0,rough:16,total:3731,r:99,big:1,note:['About 1 resident in 99 (1.0%) homeless in mid-2025.']},
+ {id:'luton',n:'Luton',reg:'East of England',lat:51.88,lon:-0.42,ta:3642,self:32,rough:36,total:3710,r:64,big:0,note:['About 1 resident in 64 (1.6%), one of the highest rates outside London.']},
+ {id:'brighton',n:'Brighton and Hove',reg:'South East',lat:50.82,lon:-0.14,ta:3383,self:4,rough:76,total:3463,r:82,big:0,note:['About 1 resident in 82 (1.2%). Figures for March 2025, as June 2025 data was not available.']},
+ {id:'liverpool',n:'Liverpool',reg:'North West',lat:53.41,lon:-2.98,ta:3151,self:0,rough:47,total:3198,r:159,big:1,note:['About 1 resident in 159 (0.6%) homeless in mid-2025.']},
+ {id:'nottingham',n:'Nottingham',reg:'East Midlands',lat:52.95,lon:-1.15,ta:2471,self:0,rough:56,total:2527,r:131,big:0,note:['About 1 resident in 131 (0.8%) homeless in mid-2025.']},
+ {id:'leicester',n:'Leicester',reg:'East Midlands',lat:52.64,lon:-1.13,ta:2202,self:12,rough:61,total:2275,r:171,big:0,note:['About 1 resident in 171 (0.6%) homeless in mid-2025.']},
+ {id:'leeds',n:'Leeds',reg:'Yorkshire',lat:53.80,lon:-1.55,ta:1553,self:0,rough:69,total:1622,r:521,big:0,note:['A large city with a low rate: about 1 resident in 521 (0.2%).']},
+ {id:'sheffield',n:'Sheffield',reg:'Yorkshire',lat:53.38,lon:-1.47,ta:1494,self:4,rough:52,total:1550,r:376,big:0,note:['About 1 resident in 376 (0.3%) homeless in mid-2025.']},
+ {id:'hastings',n:'Hastings',reg:'South East',lat:50.86,lon:0.57,ta:1468,self:2,rough:41,total:1511,r:60,big:0,note:['A small seaside town with one of England’s highest rates: about 1 resident in 60 (1.7%).']},
  {id:'glasgow',n:'Glasgow',reg:'Scotland',partial:1,ta:null,self:null,rough:null,total:null,r:null,big:0,sp:{bnb:67.8155,nightly:0,leased:0,hostels:0,stock:0,other:0,admin:0,total:67.8155,net:null},scope:'2025/26 · hotels and B&Bs only. Glasgow has not published its full temporary accommodation total for this year.',hh:4867,hhNote:'households in temporary accommodation (Feb 2026 report), 2,287 of them in hotels or B&Bs',
   note:['Glasgow relies heavily on hotels and B&Bs for homeless people. It spent £67,815,500 on them in 2025/26, up from £43,292,346 the year before, and expects to spend more than £84m in 2026/27.','It broke Scotland’s Unsuitable Accommodation Order 3,740 times in 2025/26. In 2023/24 its total temporary accommodation bill was £73.5m.']},
  {id:'edinburgh',n:'Edinburgh',reg:'Scotland',partial:1,ta:null,self:null,rough:null,total:null,r:null,big:0,sp:{bnb:0,nightly:0,leased:0,hostels:0,stock:0,other:40.5,admin:0,total:40.5,net:null},scope:'Yearly rate at November 2025 · temporary accommodation bought through the council’s purchasing system (shown under “Other”).',hh:5500,hhNote:'households in temporary accommodation (“almost 5,500”, April 2025)',
@@ -336,7 +336,7 @@ const pct=v=>v==null?'—':(Math.round(v*1000)/10)+'%';
 const M={spend:{f:c=>spOf(c).total*1e6,fmt:v=>gbp(v),t:'Spent on temporary accommodation, 2025/26',d:'English councils: gross spending reported to the government (RO4). London’s 33 councils together spent £1.79bn, 61% of England’s total. * Glasgow, Edinburgh, Cardiff and Belfast use the latest figure each has published, with a different year or scope: open a city for details.'},
  bnb:{f:c=>spOf(c).bnb*1e6,fmt:v=>gbp(v),t:'Spent on B&Bs and hotels, 2025/26',d:'The single most criticised type. Birmingham and Liverpool lean on it heavily; Manchester has almost stopped using it.'},
  ta:{f:c=>c.ta||0,fmt:num,t:'People in council temporary accommodation',d:'Adults and children, 30 June 2025. London is in a league of its own; Birmingham is far ahead of every other city.'},
- rate:{f:c=>c.r?1000/c.r:0,fmt:v=>v.toFixed(1),t:'Homeless people per 1,000 residents',d:'The same count relative to population. Smaller towns such as Slough and Hastings rank near London.'},
+ rate:{f:c=>c.r?100/c.r:0,fmt:v=>v.toFixed(1)+'%',t:'Share of residents who are homeless',d:'The share of each city’s population that is homeless (“1 in 45” = 2.2%). Smaller towns such as Slough and Hastings rank near London.'},
  total:{f:c=>c.total||0,fmt:num,t:'All homeless people',d:'Temporary accommodation, people “homeless at home” and rough sleepers together.'}};
 let metric='spend',active='london';const sel=new Set(C.map(c=>c.id));
 const esc=s=>String(s).replace(/[&<>"']/g,m=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]));
@@ -354,7 +354,7 @@ function spendBlock(p){const T=p.total*1e6;if(!T)return '<p class="src">This cou
  return `<div class="stats"><div><b>${gbp(T)}</b><span>spent in 2025/26</span></div><div><b>${gbp(T/12)}</b><span>a month</span></div><div><b>${gbp(T/365)}</b><span>a day</span></div><div><b>${p.net==null?'—':gbp(p.net*1e6)}</b><span>net cost to the council, after rent and housing benefit${p.net==null?' (not published)':''}</span></div></div>
  <div class="stk">${seg}</div><table class="sp"><tbody>${TY.filter(t=>p[t[0]]>0).map(t=>`<tr><td><span class="dot${t[0]==='bnb'?' r':''}"></span>${esc(t[1])}</td><td class="n">${gbp(p[t[0]]*1e6)}</td><td class="n">${gbp(p[t[0]]*1e6/12)}/mo</td><td class="n">${gbp(p[t[0]]*1e6/365)}/day</td></tr>`).join('')}</tbody></table>`}
 function card(){const c=C.find(x=>x.id===active);
- $('card').innerHTML=`<h3>${esc(c.n)}</h3><div class="badge">${esc(c.reg)}${c.r?` · 1 in ${c.r} homeless`:' · figures not directly comparable with England'}</div>
+ $('card').innerHTML=`<h3>${esc(c.n)}</h3><div class="badge">${esc(c.reg)}${c.r?` · 1 in ${c.r} residents homeless (${(100/c.r).toFixed(1)}%)`:' · figures not directly comparable with England'}</div>${c.r?`<p class="src" style="margin:-6px 0 12px">Out of every ${c.r} people who live here, 1 is homeless: ${(100/c.r).toFixed(1)}% of residents.</p>`:''}
  <h4 class="sh">${c.partial?'Spending (latest published)':'Spending, 2025/26 (official)'}</h4>${c.partial?`<p class="src" style="margin:0 0 8px">${esc(c.scope)}</p>`:''}${spendBlock(spOf(c))}${c.partial?`<h4 class="sh">Households</h4>${c.hh?`<div class="stats"><div><b>${num(c.hh)}</b><span>${esc(c.hhNote)}</span></div></div>`:'<p class="src">No comparable count of homeless people published for the city.</p>'}`:`<h4 class="sh">People, June 2025</h4><div class="stats"><div><b>${num(c.ta)}</b><span>people in council temporary accommodation</span></div><div><b>${num(c.total)}</b><span>homeless people in all</span></div>
  <div><b>${num(c.rough)}</b><span>counted sleeping rough</span></div><div><b>${pct(c.ta/350480)}</b><span>of England’s people in temporary accommodation</span></div></div>
  <p class="src" style="margin:-4px 0 12px">Spending: MHCLG revenue outturn RO4, 2025/26 (month = year ÷ 12, day = year ÷ 365). People: Shelter, from MHCLG table TA1.</p>`}
@@ -428,11 +428,11 @@ const TABLES=[
   cols:[['Place','s'],['What it covers','s'],['Year','s'],['Per year','g'],['Per month','g'],['Per day','g'],['Source','s']],
   rows:()=>OUT.map(r=>[r[0],r[1],r[2],r[3],r[3]/12,r[3]/365,r[4]])},
  {id:'cities',name:'English cities',cap:'People (adults and children) at 30 June 2025. Rough sleeping from the autumn 2024 count. Brighton and Hove uses March 2025. Source: Shelter, Homelessness in England 2025, from MHCLG table TA1.',
-  cols:[['City','s'],['Region','s'],['In council temporary accommodation','n'],['Own arrangements / homeless at home','n'],['Sleeping rough','n'],['All homeless','n'],['1 in …','n'],['Per 1,000','d']],
-  rows:()=>full().map(c=>[c.n,c.reg,c.ta,c.self,c.rough,c.total,c.r,1000/c.r]),foot:true},
+  cols:[['City','s'],['Region','s'],['In council temporary accommodation','n'],['Own arrangements / homeless at home','n'],['Sleeping rough','n'],['All homeless','n'],['1 in … residents','n'],['% of residents','p']],
+  rows:()=>full().map(c=>[c.n,c.reg,c.ta,c.self,c.rough,c.total,c.r,1/c.r]),foot:true},
  {id:'london',name:'London boroughs',cap:'Twelve London boroughs with the most homeless people, 30 June 2025 (* = March 2025 data). Source: Shelter, Homelessness in England 2025.',
-  cols:[['Borough','s'],['In council temporary accommodation','n'],['All homeless','n'],['1 in …','n']],
-  rows:()=>LB.map(b=>[b[0],b[1],b[2],b[3]]),foot:true},
+  cols:[['Borough','s'],['In council temporary accommodation','n'],['All homeless','n'],['1 in … residents','n'],['% of residents','p']],
+  rows:()=>LB.map(b=>[b[0],b[1],b[2],b[3],1/b[3]]),foot:true},
  {id:'quarters',name:'Households by quarter',cap:'Households in temporary accommodation in England at quarter end. Source: MHCLG. Derived = calculated from the change published a year later.',
   cols:[['Quarter end','s'],['Households','n'],['Change on previous','c'],['Status','s']],
   rows:()=>T.map((p,i)=>[p[0],p[1],i?chg(p[1],T[i-1][1]):null,p[2]?'Derived':'Official'])},
@@ -453,7 +453,7 @@ function view(){let R=tab.rows();if(q)R=R.filter(r=>r.some(v=>String(v).toLowerC
 function renderT(){const t=$('dt'),R=view();
  t.tHead.innerHTML='<tr>'+tab.cols.map((c,i)=>`<th class="s${c[1]==='s'?'':' n'}" data-i="${i}" aria-sort="${sortI===i?(sortD>0?'ascending':'descending'):'none'}">${esc(c[0])}</th>`).join('')+'</tr>';
  t.tBodies[0].innerHTML=R.map(r=>'<tr>'+r.map((v,i)=>{const ty=tab.cols[i][1];return `<td data-l="${esc(tab.cols[i][0])}" class="${ty==='s'?(i?'t':''):'n'}">${i===0?'<b>'+cell(v,ty)+'</b>':cell(v,ty)}</td>`}).join('')+'</tr>').join('');
- t.tFoot.innerHTML='';if(tab.foot&&R.length){const sums=tab.cols.map((c,i)=>c[0].startsWith('1 in')||c[0]==='Per 1,000'||c[1]==='s'?null:R.reduce((s,r)=>s+(r[i]||0),0));
+ t.tFoot.innerHTML='';if(tab.foot&&R.length){const sums=tab.cols.map((c,i)=>c[0].startsWith('1 in')||c[0]==='% of residents'||c[1]==='s'?null:R.reduce((s,r)=>s+(r[i]||0),0));
   t.tFoot.innerHTML='<tr>'+tab.cols.map((c,i)=>`<td data-l="${esc(c[0])}" class="${c[1]==='s'?'':'n'}">${i===0?'Total':sums[i]==null?'':cell(sums[i],c[1])}</td>`).join('')+'</tr>'}
  $('count').textContent=R.length+' row'+(R.length===1?'':'s');$('cap').textContent=tab.cap}
 $('tabs').innerHTML=TABLES.map((x,i)=>`<button role="tab" data-i="${i}" aria-selected="${i===0}">${x.name}</button>`).join('');
@@ -509,7 +509,7 @@ function cityTip(c){const p=spOf(c),T=p.total*1e6,selTot=vis().filter(x=>!x.part
  const rows=TY.filter(t=>p[t[0]]>0).map(t=>`<tr><td><span class="dot${t[0]==='bnb'?' r':''}"></span>${esc(t[1])}</td><td class="n">${ex(p[t[0]]*1e6)}</td><td class="n k">${(p[t[0]]/p.total*100).toFixed(1)}%</td></tr>`).join('');
  return `<h5>${esc(c.n)}</h5><div class="k">${c.partial?esc(c.scope):'Temporary accommodation spending, 2025/26'}</div><div class="big">${T?ex(T):'£0 reported'}</div>
  ${T?`<div class="k">${ex(T/12)} a month · ${ex(T/365)} a day${selTot&&!c.partial?` · ${(p.total/selTot*100).toFixed(1)}% of the English cities shown`:''}</div><table>${rows}</table>${p.net!=null?`<div class="k">Net cost to council: <b>${ex(p.net*1e6)}</b></div>`:''}`:''}
- <hr><div class="k">${c.partial?(c.hh?`${esc(c.hhNote)}: <b>${num(c.hh)}</b>`:'No comparable homeless count published'):`People in council temporary accommodation (June 2025): <b>${num(c.ta)}</b><br>All homeless people: <b>${num(c.total)}</b> · 1 in ${c.r} residents`}</div>`}
+ <hr><div class="k">${c.partial?(c.hh?`${esc(c.hhNote)}: <b>${num(c.hh)}</b>`:'No comparable homeless count published'):`People in council temporary accommodation (June 2025): <b>${num(c.ta)}</b><br>All homeless people: <b>${num(c.total)}</b> · 1 in ${c.r} residents (${(100/c.r).toFixed(1)}%)`}</div>`}
 function typeTip(c,ty){const p=spOf(c),v=p[ty]*1e6,name=TY.find(t=>t[0]===ty)[1];
  return `<h5>${esc(c.n)} · ${esc(name)}</h5><div class="big">${ex(v)}</div><div class="k">in 2025/26 · ${(p[ty]/p.total*100).toFixed(1)}% of ${esc(c.n)}’s ${ex(p.total*1e6)}</div><hr><table><tr><td class="k">Per month</td><td class="n">${ex(v/12)}</td></tr><tr><td class="k">Per day</td><td class="n">${ex(v/365)}</td></tr></table>`}
 function place(e){const pad=14,w=tip.offsetWidth,h=tip.offsetHeight;let x=e.clientX+pad,y=e.clientY+pad;if(x+w>innerWidth-8)x=e.clientX-w-pad;if(y+h>innerHeight-8)y=Math.max(8,e.clientY-h-pad);tip.style.left=Math.max(8,x)+'px';tip.style.top=y+'px'}
