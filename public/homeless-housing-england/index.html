@@ -43,7 +43,7 @@ table{border-collapse:collapse;width:100%;font-size:14px}th,td{padding:9px 8px;b
 @media(max-width:700px){.brand span{display:none}}
 </style>
 <nav class="nav"><div class="wrap"><a class="brand" href="#top"><i></i><span>Homeless Housing in England</span></a>
-<div class="links"><a href="#top">Overview</a><a href="#cities">Cities</a><a href="#spending">Spending</a><a href="#people">Households</a><a href="#who">Who they are</a><a href="#nations">UK nations</a><a href="#tables">Data tables</a><a href="#sources">Sources</a></div></div><div class="cbar"><div class="wrap" id="cbar" aria-label="Cities"></div></div><div class="prog" id="prog"></div></nav>
+<div class="links"><a href="#top">Overview</a><a href="#cities">Compare</a><a href="#spending">Spending</a><a href="#people">Households</a><a href="#who">Who they are</a><a href="#nations">UK nations</a><a href="#tables">Data tables</a><a href="#sources">Sources</a></div><button class="cbtn" id="cbtn" aria-expanded="false" aria-controls="cbar"><span id="cbtnT">Cities</span><svg width="12" height="12" viewBox="0 0 12 12" aria-hidden="true"><path d="M2 4l4 4 4-4" fill="none" stroke="currentColor" stroke-width="1.6"/></svg></button></div><div class="cpanel" id="cbar" role="menu" aria-label="Cities" hidden></div><div class="prog" id="prog"></div></nav>
 
 <style>
 .hero{padding:clamp(40px,7vw,96px) max(5vw,16px) clamp(32px,5vw,64px)}
@@ -241,8 +241,13 @@ tbody tr:hover{background:var(--panel)}tfoot td{font-weight:700;border-top:2px s
 .cap{font-size:13px;color:var(--mute);margin-top:10px}.pos{color:var(--red)}.neg{color:var(--slate)}
 </style>
 <style>
-.cbar{border-top:1px solid var(--rule);-webkit-mask-image:linear-gradient(90deg,#000 calc(100% - 48px),transparent);mask-image:linear-gradient(90deg,#000 calc(100% - 48px),transparent)}.cbar .wrap::-webkit-scrollbar{display:none}.cbar .wrap{height:auto!important;gap:4px!important;overflow-x:auto;scrollbar-width:none;padding-top:4px!important;padding-bottom:4px!important}
-.cbar a{flex:none;font-size:13px;color:var(--ink);text-decoration:none;padding:6px 9px;border-bottom:2px solid transparent;white-space:nowrap}.cbar a:hover{background:var(--panel)}.cbar a.on{border-color:var(--red);font-weight:700}.cbar b{flex:none;font-size:12px;color:var(--mute);font-weight:600;margin-right:4px}
+.cbtn{flex:none;display:inline-flex;align-items:center;gap:8px;font:inherit;font-size:14px;font-weight:600;color:var(--ink);background:transparent;border:1px solid var(--rule);padding:8px 12px;min-height:38px;cursor:pointer}.cbtn:hover,.cbtn[aria-expanded=true]{background:var(--panel);border-color:var(--slate)}.cbtn svg{transition:transform .2s}.cbtn[aria-expanded=true] svg{transform:rotate(180deg)}
+.cpanel{position:absolute;top:calc(100% + 1px);right:max(5vw,16px);width:min(620px,calc(100vw - 32px));background:var(--bg);border:1px solid var(--rule);box-shadow:0 18px 40px rgba(0,0,0,.18);padding:18px 20px 20px;z-index:30}
+.cpanel h6{margin:14px 0 6px;font-size:12px;font-weight:600;letter-spacing:.04em;text-transform:uppercase;color:var(--mute)}.cpanel h6:first-of-type{margin-top:4px}
+.cpanel .cg{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:2px 8px}
+.cpanel a{display:block;padding:8px 10px;font-size:15px;color:var(--ink);text-decoration:none;border-left:2px solid transparent}.cpanel a:hover{background:var(--panel)}.cpanel a.on{border-color:var(--red);font-weight:700;background:var(--panel)}
+.cpanel .all{display:inline-block;font-weight:600;padding-left:0}.cpanel .all:hover{background:none;text-decoration:underline}
+body.cm .links{visibility:hidden}
 #citypage{display:none}body.cm #citypage{display:block;border-top:0;padding-top:28px}#bOut{grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr))}
 body.cm header#top,body.cm section.band:not(#citypage):not(#who){display:none}body.cm #who.nowho{display:none}body.cm #who .ctl{display:none}.hbx{border-top:3px solid var(--red);padding-top:18px;margin-bottom:40px}.hbx .ck{margin:18px 0}.hbs{font-size:14px;color:var(--mute);padding-left:18px}.hbs li{margin-bottom:8px;overflow-wrap:anywhere}.hbs b{color:var(--ink)}
 .back{display:inline-block;font-size:14px;margin-bottom:18px}
@@ -605,7 +610,13 @@ function hbDraw(c){const h=HB[c.id];if(!h||!$('hbO'))return;const n=Math.max(0,M
  else if(!c.partial&&!T)a+=`<div><b>£0</b><span>${esc(c.n)} reported no spending on these lines, so no saving can be worked out</span></div>`;
  $('hbA').innerHTML=a}
 /* city pages */
-{const bar=$('cbar');bar.innerHTML='<b>Cities</b><a href="#top" data-c="">All of England</a>'+C.map(c=>`<a href="#city/${c.id}" data-c="${c.id}">${esc(c.n)}${c.partial?'*':''}</a>`).join('');
+{const bar=$('cbar'),btn=$('cbtn'),lk=c=>`<a role="menuitem" href="#city/${c.id}" data-c="${c.id}">${esc(c.n)}</a>`;
+ bar.innerHTML='<a class="all" href="#top" data-c="">← Overview of England</a><h6>England</h6><div class="cg">'+C.filter(c=>!c.partial).map(lk).join('')+'</div><h6>Scotland, Wales and Northern Ireland</h6><div class="cg">'+C.filter(c=>c.partial).map(lk).join('')+'</div>';
+ const openP=o=>{bar.hidden=!o;btn.setAttribute('aria-expanded',o)};
+ btn.addEventListener('click',e=>{e.stopPropagation();openP(bar.hidden)});
+ bar.addEventListener('click',e=>{if(e.target.closest('a'))openP(false)});
+ document.addEventListener('click',e=>{if(!bar.hidden&&!bar.contains(e.target))openP(false)});
+ document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!bar.hidden){openP(false);btn.focus()}});
  const page=$('citypage'),who=$('who'),wsel=$('whoSel');
  const show=id=>{const c=C.find(x=>x.id===id);if(!c)return false;const p=spOf(c),T=p.total*1e6,i=C.indexOf(c),pv=C[(i-1+C.length)%C.length],nx=C[(i+1)%C.length];
   const K=[];if(T&&!c.partial&&p.bnb!=null)K.push(['',(p.bnb/p.total*100).toFixed(0)+'%','of 2025/26 spending went on B&Bs and hotels']);
@@ -620,9 +631,9 @@ function hbDraw(c){const h=HB[c.id];if(!h||!$('hbO'))return;const n=Math.max(0,M
   <nav class="cnav"><a href="#city/${pv.id}">← ${esc(pv.n)}</a><a href="#city/${nx.id}">${esc(nx.n)} →</a></nav></div>`;
   ['hbN','hbC','hbP','hbR'].forEach(i=>{const e=$(i);if(e)e.addEventListener('input',()=>hbDraw(c))});hbDraw(c);const wi=WHO.findIndex(w=>w.n===c.n);who.classList.toggle('nowho',wi<0);if(wi>=0){wsel.value=String(wi);wsel.dispatchEvent(new Event('change'))}
   document.body.classList.add('cm');bar.querySelectorAll('a').forEach(a=>a.classList.toggle('on',a.dataset.c===id));
-  const on=bar.querySelector('a.on');if(on)on.scrollIntoView({block:'nearest',inline:'center'});document.title=c.n+' · Homeless Housing in England';return true};
+  $('cbtnT').textContent=c.n;document.title=c.n+' · Homeless Housing in England';return true};
  const route=()=>{const h=location.hash;if(h.startsWith('#city/')&&show(decodeURIComponent(h.slice(6)))){scrollTo(0,0);return}
-  if(document.body.classList.contains('cm')){document.body.classList.remove('cm');who.classList.remove('nowho');bar.querySelectorAll('a').forEach(a=>a.classList.toggle('on',a.dataset.c===''));document.title='Homeless Housing in England · 2026';
+  if(document.body.classList.contains('cm')){document.body.classList.remove('cm');who.classList.remove('nowho');bar.querySelectorAll('a').forEach(a=>a.classList.toggle('on',a.dataset.c===''));$('cbtnT').textContent='Cities';document.title='Homeless Housing in England · 2026';
    const t=h&&h.length>1?document.querySelector(h):null;setTimeout(()=>{if(t)t.scrollIntoView();else scrollTo(0,0)},0)}};
  addEventListener('hashchange',route);route()}
 /* build calculator */
