@@ -43,7 +43,7 @@ table{border-collapse:collapse;width:100%;font-size:14px}th,td{padding:9px 8px;b
 @media(max-width:700px){.brand span{display:none}}
 </style>
 <nav class="nav"><div class="wrap"><a class="brand" href="#top"><i></i><span>Homeless Housing in England</span></a>
-<div class="links"><a href="#top">Overview</a><a href="#cities">Cities</a><a href="#spending">Spending</a><a href="#people">Households</a><a href="#who">Who they are</a><a href="#nations">UK nations</a><a href="#tables">Data tables</a><a href="#sources">Sources</a></div></div><div class="prog" id="prog"></div></nav>
+<div class="links"><a href="#top">Overview</a><a href="#cities">Cities</a><a href="#spending">Spending</a><a href="#people">Households</a><a href="#who">Who they are</a><a href="#nations">UK nations</a><a href="#tables">Data tables</a><a href="#sources">Sources</a></div></div><div class="cbar"><div class="wrap" id="cbar" aria-label="Cities"></div></div><div class="prog" id="prog"></div></nav>
 
 <style>
 .hero{padding:clamp(40px,7vw,96px) max(5vw,16px) clamp(32px,5vw,64px)}
@@ -59,6 +59,7 @@ table{border-collapse:collapse;width:100%;font-size:14px}th,td{padding:9px 8px;b
 .hero h2.cons{font-size:clamp(22px,2.6vw,30px);margin:38px 0 0;max-width:52ch}
 
 </style>
+<section class="band" id="citypage" aria-live="polite"></section>
 <header class="hero" id="top"><div class="wrap">
   <div class="kicker">The law · Housing Act 1996, Part 7 (England)</div>
   <h1 class="law rv"><span class="sec">Section 188</span> If someone may be homeless, eligible and in “priority need”, the council <em>must</em> house them straight away. <span class="sec">Section 193</span> makes it keep housing them until a settled home is offered.</h1>
@@ -239,8 +240,47 @@ th.s{cursor:pointer;user-select:none}th.s::after{content:" ↕";opacity:.35}th.s
 tbody tr:hover{background:var(--panel)}tfoot td{font-weight:700;border-top:2px solid var(--ink)}
 .cap{font-size:13px;color:var(--mute);margin-top:10px}.pos{color:var(--red)}.neg{color:var(--slate)}
 </style>
+<style>
+.cbar{border-top:1px solid var(--rule)}.cbar .wrap{height:auto!important;gap:4px!important;overflow-x:auto;scrollbar-width:none;padding-top:4px!important;padding-bottom:4px!important}
+.cbar a{flex:none;font-size:13px;color:var(--ink);text-decoration:none;padding:6px 9px;border-bottom:2px solid transparent;white-space:nowrap}.cbar a:hover{background:var(--panel)}.cbar a.on{border-color:var(--red);font-weight:700}.cbar b{flex:none;font-size:12px;color:var(--mute);font-weight:600;margin-right:4px}
+#citypage{display:none}body.cm #citypage{display:block;border-top:0;padding-top:28px}#bOut{grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr))}
+body.cm header#top,body.cm section.band:not(#citypage):not(#who){display:none}body.cm #who.nowho{display:none}
+.back{display:inline-block;font-size:14px;margin-bottom:18px}
+.ck{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,150px),1fr));gap:14px 20px;margin:26px 0 34px}
+.ck div{border-top:3px solid var(--slate);padding-top:10px;min-width:0}.ck div.hi{border-color:var(--red)}
+.ck b{display:block;font:700 clamp(24px,2.8vw,34px)/1.1 "Source Serif 4",Georgia,serif;font-variant-numeric:tabular-nums;overflow-wrap:anywhere}.ck span{font-size:13px;color:var(--mute)}
+.cgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,420px),1fr));gap:36px;margin-bottom:36px}.cgrid>div{min-width:0}
+.cnav{display:flex;justify-content:space-between;gap:12px;border-top:1px solid var(--rule);padding-top:16px;font-size:15px}
+.openc{display:inline-block;margin:2px 0 12px;font-weight:600;font-size:14px}
+.bctl{display:flex;flex-wrap:wrap;gap:14px 22px;align-items:end;margin:18px 0 26px}.bctl label{display:grid;gap:6px;font-size:13px;color:var(--mute)}
+.bctl input,.bctl select{font:inherit;font-size:16px;padding:9px 12px;min-height:44px;border:1px solid var(--rule);background:var(--bg);color:var(--ink);width:min(100%,220px)}
+.bchk li{margin-bottom:10px}
+</style>
+<section class="band" id="build"><div class="wrap">
+  <div class="kicker">06 · Build instead of rent?</div>
+  <h2>How many homes would it take?</h2>
+  <p class="dek">Type your own cost per home and people per home. The official way to count is one home per household.</p>
+  <div class="bctl"><label>Area<select id="bArea"><option value="london">London</option><option value="england">England</option></select></label>
+  <label>Cost to build one home (£)<input id="bCost" type="number" min="50000" step="10000" value="300000" inputmode="numeric"></label>
+  <label>People per home<input id="bPpl" type="number" min="1" max="8" step="0.1" value="2.4" inputmode="decimal"></label></div>
+  <div class="ck" id="bOut"></div>
+  <div class="cgrid">
+   <div><h3>Checking the estimates</h3><ul class="bchk">
+    <li><b>People per home.</b> In London there were 199,190 people in 74,720 households in temporary accommodation on 30 June 2025: <b>2.67 people per household</b>. In England: 350,480 people in 132,410 households, <b>2.65</b>. So 2.4 is a little low, and gives more homes than one per household.</li>
+    <li><b>Cost of a home in London.</b> The GLA’s 2026 viability study puts building costs at £3,200–£3,910 per m² for 4–6 storey flats. A two-bedroom flat must be at least 61 m² (3 people) or 70 m² (4 people). With external works (10%), fees (10%) and contingency (5%), that is about <b>£247,000–£346,000 per home, before buying the land</b>. So £300,000 is a fair middle figure for building only.</li>
+   </ul></div>
+   <div><h3>What the sum leaves out</h3><ul class="bchk">
+    <li>Land, which in London can cost as much as the building.</li>
+    <li>New households keep arriving: 16,830 were accepted for long-term help in England in April–June 2026 alone.</li>
+    <li>A home lasts decades; a nightly-paid room is gone when the payment stops.</li>
+    <li>“Net” years use what councils paid after rent and housing benefit came back.</li>
+   </ul></div>
+  </div>
+  <p class="src">Sources: people and households, <a href="https://england.shelter.org.uk/media/press_release/number_of_children_homeless_in_england_the_highest_since_records_began_" target="_blank" rel="noopener">Shelter, from MHCLG table TA1 (June 2025)</a> and <a href="https://www.gov.uk/government/statistics/statutory-homelessness-in-england-april-to-june-2025/statutory-homelessness-in-england-april-to-june-2025" target="_blank" rel="noopener">MHCLG April–June 2025</a>; new households, <a href="https://www.gov.uk/government/statistics/statutory-homelessness-in-england-april-to-june-2026/statutory-homelessness-in-england-april-to-june-2026" target="_blank" rel="noopener">MHCLG April–June 2026</a>; building costs, <a href="https://data.london.gov.uk/download/e6j99/7n9/LONDON%20PLAN%20VIABILITY%20STUDY%20-%20PHASE%201%20REPORT%20-%20JULY%202026.pdf" target="_blank" rel="noopener">GLA London Plan Viability Study, July 2026 (Mace, Q2 2026 prices)</a>, as tabulated by <a href="https://planwatch.co.uk/build-costs/region/london" target="_blank" rel="noopener">PlanWatch</a>; floor areas, <a href="https://www.gov.uk/government/publications/technical-housing-standards-nationally-described-space-standard/technical-housing-standards-nationally-described-space-standard" target="_blank" rel="noopener">Nationally Described Space Standard</a>; spending, <a href="https://www.gov.uk/government/statistics/local-authority-revenue-expenditure-and-financing-england-2025-to-2026-individual-local-authority-data-outturn" target="_blank" rel="noopener">MHCLG RO4 2025/26</a>. The cost and people per home you type are your own estimates.</p>
+</div></section>
+
 <section class="band" id="tables"><div class="wrap">
-  <div class="kicker">06 · Data tables</div>
+  <div class="kicker">07 · Data tables</div>
   <h2>The statistics in full</h2>
   <p class="dek">Click a header to sort, type to filter, or download as CSV.</p>
   <div class="tabs" role="tablist" id="tabs"></div>
@@ -251,7 +291,7 @@ tbody tr:hover{background:var(--panel)}tfoot td{font-weight:700;border-top:2px s
 
 <style>.why{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:28px}.why div{border-left:3px solid var(--red);padding-left:16px}.why p{margin:6px 0 0;color:var(--mute)}</style>
 <section class="band" id="why"><div class="wrap">
-  <div class="kicker">07 · Why it keeps growing</div>
+  <div class="kicker">08 · Why it keeps growing</div>
   <h2>Too few homes, frozen help with rent</h2>
   <div class="why rv">
     <div><h3>Private tenancies ending</h3><p>The single biggest trigger for people at risk: 38% of households owed help to prevent homelessness in April–June 2026.</p></div>
@@ -263,7 +303,7 @@ tbody tr:hover{background:var(--panel)}tfoot td{font-weight:700;border-top:2px s
 <style>.src-list{columns:2 320px;gap:36px;font-size:14px;padding-left:18px}.src-list li{margin-bottom:8px;break-inside:avoid}
 footer{padding:28px max(5vw,16px);border-top:3px solid var(--ink);font-size:13px;color:var(--mute)}</style>
 <section class="band" id="sources"><div class="wrap">
-  <div class="kicker">08 · Method and sources</div>
+  <div class="kicker">09 · Method and sources</div>
   <h2>How this report was made</h2>
   <p class="dek">Every figure comes from an official statistic or a report quoting one. Figures we calculated are marked “derived”.</p>
   <ul class="src-list">
@@ -377,7 +417,7 @@ function areaBlock(c){const own={london:'',birmingham:'Birmingham',coventry:'Cov
  <p class="src" style="margin-top:6px">Each council’s official return: <a href="https://www.gov.uk/government/statistics/local-authority-revenue-expenditure-and-financing-england-2025-to-2026-individual-local-authority-data-outturn" target="_blank" rel="noopener">MHCLG RO4 2025/26</a>. Spending is not published by neighbourhood (for example Didsbury or Chorlton): the council is the smallest official unit. £0 = nothing reported on these lines.</p>`}
 function srcs(c){const L=SRC[c.id]||SRC0;return `<h4 class="sh">Sources</h4><ul class="csrc">${L.map(([w,l,u])=>`<li><span>${esc(w)}</span><a href="${u}" target="_blank" rel="noopener">${esc(l)} ↗</a></li>`).join('')}</ul>`}
 function card(){const c=C.find(x=>x.id===active);
- $('card').innerHTML=`<h3>${esc(c.n)}</h3><div class="badge">${esc(c.reg)}${c.r?` · 1 in ${c.r} residents homeless (${(100/c.r).toFixed(1)}%)`:' · figures not directly comparable with England'}</div>
+ $('card').innerHTML=`<h3>${esc(c.n)}</h3><a class="openc" href="#city/${c.id}">Open the full ${esc(c.n)} page →</a><div class="badge">${esc(c.reg)}${c.r?` · 1 in ${c.r} residents homeless (${(100/c.r).toFixed(1)}%)`:' · figures not directly comparable with England'}</div>
  <h4 class="sh">${c.partial?'Spending (latest published)':'Spending, 2025/26 (official)'}</h4>${c.partial?`<p class="src" style="margin:0 0 8px">${esc(c.scope)}</p>`:''}${spendBlock(spOf(c))}${c.partial?`<h4 class="sh">Households</h4>${c.hh?`<div class="stats"><div><b>${num(c.hh)}</b><span>${esc(c.hhNote)}</span></div></div>`:'<p class="src">No comparable count of homeless people published for the city.</p>'}`:`<h4 class="sh">People, June 2025</h4><div class="stats"><div><b>${num(c.ta)}</b><span>people in council temporary accommodation</span></div><div><b>${num(c.total)}</b><span>homeless people in all</span></div>
  <div><b>${num(c.rough)}</b><span>counted sleeping rough</span></div><div><b>${pct(c.ta/350480)}</b><span>of England’s people in temporary accommodation</span></div></div>
  `}
@@ -498,7 +538,7 @@ all();
 /* ---------- treemap + mix ---------- */
 const st=$('stage');let vmode='tree';
 const TCOL={bnb:'var(--red)',nightly:'#1f4e66',leased:'var(--slate)',hostels:'#5f97b3',stock:'#8fb8cc',other:'#b7d0dc',admin:'#9aa6ad'};
-function squarify(items,x,y,w,h){const out=[];let rest=items.slice();const tot=rest.reduce((s,i)=>s+i.v,0);if(!tot)return out;const scale=w*h/tot;rest=rest.map(i=>({...i,a:i.v*scale}));
+function squarify(items,x,y,w,h){const out=[];let rest=items.slice();const tot=rest.reduce((s,i)=>s+i.v,0);if(!tot||w<=0||h<=0)return out;const scale=w*h/tot;rest=rest.map(i=>({...i,a:i.v*scale}));
  while(rest.length){const short=Math.min(w,h);let row=[],best=Infinity;
   while(rest.length){const cand=row.concat(rest[0]),sum=cand.reduce((s,i)=>s+i.a,0),mx=Math.max(...cand.map(i=>i.a)),mn=Math.min(...cand.map(i=>i.a)),worst=Math.max(short*short*mx/(sum*sum),sum*sum/(short*short*mn));if(worst<=best){best=worst;row=cand;rest.shift()}else break}
   const sum=row.reduce((s,i)=>s+i.a,0);
@@ -522,7 +562,7 @@ function drawMix(){for(const id in tiles){tiles[id].style.opacity=0}st.querySele
  wrap.innerHTML=L.map(({c,p})=>`<button class="mixrow${c.id===active?' on':''}" data-id="${c.id}"><span>${esc(c.n)}</span><span class="mixbar">${TY.map(t=>p[t[0]]>0?`<i data-ty="${t[0]}" style="width:${p[t[0]]/p.total*100}%;background:${TCOL[t[0]]}"></i>`:'').join('')}</span><span class="v">${gbp(p.total*1e6)}</span></button>`).join('')||'<p class="nodata">No city with spending selected.</p>';
  st.appendChild(wrap);
  $('legend').innerHTML=TY.map(t=>`<span><i style="background:${TCOL[t[0]]}"></i>${esc(t[1])}</span>`).join('')+'<span>· each bar = 100% of that city’s 2025/26 spending · English cities only (Glasgow, Edinburgh, Cardiff and Belfast publish no full split)</span>'}
-window.G={update(){vmode==='tree'?drawTree():drawMix()}};
+window.G={update(){if(!st.offsetWidth||!st.offsetHeight)return;vmode==='tree'?drawTree():drawMix()}};
 st.addEventListener('click',e=>{const b=e.target.closest('[data-id]');if(b)pick(b.dataset.id)});
 $('view').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;vmode=b.dataset.v;for(const x of $('view').children)x.setAttribute('aria-pressed',x===b);$('metric').style.display=vmode==='mix'?'none':'';G.update()});
 const roS=new ResizeObserver(()=>G.update());roS.observe(st);G.update();
@@ -541,6 +581,35 @@ function onMove(e){const seg=e.target.closest('[data-ty]'),host=e.target.closest
 for(const el of [st,$('rank')]){el.addEventListener('pointermove',onMove);el.addEventListener('pointerleave',()=>tip.classList.remove('show'));el.addEventListener('pointerdown',e=>{if(e.pointerType!=='mouse')onMove(e)})}
 addEventListener('scroll',()=>tip.classList.remove('show'),{passive:true});
 
+
+/* city pages */
+{const bar=$('cbar');bar.innerHTML='<b>Cities</b><a href="#top" data-c="">All of England</a>'+C.map(c=>`<a href="#city/${c.id}" data-c="${c.id}">${esc(c.n)}${c.partial?'*':''}</a>`).join('');
+ const page=$('citypage'),who=$('who'),wsel=$('whoSel');
+ const show=id=>{const c=C.find(x=>x.id===id);if(!c)return false;const p=spOf(c),T=p.total*1e6,i=C.indexOf(c),pv=C[(i-1+C.length)%C.length],nx=C[(i+1)%C.length];
+  const K=[];if(T&&!c.partial&&p.bnb!=null)K.push(['',(p.bnb/p.total*100).toFixed(0)+'%','of 2025/26 spending went on B&Bs and hotels']);
+  if(!c.partial){K.unshift(['hi',num(c.ta),'people in council temporary accommodation (June 2025)']);K.push(['',num(c.total),'homeless people in all']);K.push(['',num(c.rough),'counted sleeping rough'])}else if(c.hh)K.push(['hi',num(c.hh),c.hhNote]);
+  page.innerHTML=`<div class="wrap"><a class="back" href="#top">← Back to all of England</a><div class="kicker">City profile · ${esc(c.reg)}</div><h2>${esc(c.n)}</h2>
+  <p class="dek">${c.r?`1 in ${c.r} residents is homeless (${(100/c.r).toFixed(1)}%).`:'Figures here are not directly comparable with English cities.'}</p>
+  <div class="ck">${K.map(k=>`<div class="${k[0]}"><b>${k[1]}</b><span>${esc(k[2])}</span></div>`).join('')}</div>
+  <div class="cgrid"><div><h3>Where the money goes</h3>${c.partial?`<p class="src">${esc(c.scope)}</p>`:'<p class="src">Official 2025/26 return, by type of accommodation.</p>'}${spendBlock(p)}</div><div>${areaBlock(c)}</div></div>
+  <div class="cgrid"><div><h3>What is happening</h3><div class="note">${c.note.map(x=>`<p>${esc(x)}</p>`).join('')}</div></div><div>${srcs(c)}</div></div>
+  ${WHO.some(w=>w.n===c.n)?'':`<p class="src">No official profile of who asks for help is published for ${esc(c.n)} in the same form as England’s.</p>`}
+  <nav class="cnav"><a href="#city/${pv.id}">← ${esc(pv.n)}</a><a href="#city/${nx.id}">${esc(nx.n)} →</a></nav></div>`;
+  const wi=WHO.findIndex(w=>w.n===c.n);who.classList.toggle('nowho',wi<0);if(wi>=0){wsel.value=String(wi);wsel.dispatchEvent(new Event('change'))}
+  document.body.classList.add('cm');bar.querySelectorAll('a').forEach(a=>a.classList.toggle('on',a.dataset.c===id));
+  const on=bar.querySelector('a.on');if(on)on.scrollIntoView({block:'nearest',inline:'center'});document.title=c.n+' · Homeless Housing in England';return true};
+ const route=()=>{const h=location.hash;if(h.startsWith('#city/')&&show(decodeURIComponent(h.slice(6)))){scrollTo(0,0);return}
+  if(document.body.classList.contains('cm')){document.body.classList.remove('cm');who.classList.remove('nowho');bar.querySelectorAll('a').forEach(a=>a.classList.toggle('on',a.dataset.c===''));document.title='Homeless Housing in England · 2026';
+   const t=h&&h.length>1?document.querySelector(h):null;setTimeout(()=>{if(t)t.scrollIntoView();else scrollTo(0,0)},0)}};
+ addEventListener('hashchange',route);route()}
+/* build calculator */
+{const A={london:{hh:74720,ppl:199190,gross:1789.699e6,net:890.338e6,n:'London'},england:{hh:132410,ppl:350480,gross:2934.629e6,net:1470.081e6,n:'England'}};
+ const draw=()=>{const a=A[$('bArea').value],cost=Math.max(0,+$('bCost').value||0),pp=Math.max(.1,+$('bPpl').value||2.4);
+  const mine=Math.ceil(a.ppl/pp),mc=mine*cost,oc=a.hh*cost;
+  $('bOut').innerHTML=`<div class="hi"><b>${num(mine)}</b><span>homes at ${pp} people each, for ${num(a.ppl)} people</span></div><div class="hi"><b>${gbp(mc)}</b><span>to build them at ${gbp(cost)} each</span></div>
+  <div><b>${num(a.hh)}</b><span>homes at one per household (official count)</span></div><div><b>${gbp(oc)}</b><span>to build those</span></div>
+  <div><b>${(mc/a.gross).toFixed(1)} years</b><span>of ${a.n}’s ${gbp(a.gross)} yearly spending on temporary accommodation (2025/26)</span></div><div><b>${(mc/a.net).toFixed(1)} years</b><span>of the ${gbp(a.net)} councils paid after rent and benefit came back</span></div>`};
+ ['bArea','bCost','bPpl'].forEach(i=>$(i).addEventListener('input',draw));draw()}
 }
 </script>
 </body>
