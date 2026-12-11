@@ -595,11 +595,11 @@ function mixOf(n){const w=WHO.find(x=>x.n===n)||WHO[0],h=w.hh;const o=[1,2,3,4].
 const KIDS=178690/86840,HHS={'Single man':1,'Single woman':1,'Single adult, sex not known':1,'Single father':1+KIDS,'Single mother':1+KIDS,'Single parent, sex not known':1+KIDS,'Couple with children':2+KIDS,'Couple without children':2,'3+ adults with children':3+KIDS,'3+ adults without children':3};
 function hhAvg(n){const w=WHO.find(x=>x.n===n)||WHO[0],h=w.hh;let t=0,a=0;for(const k in HHS){t+=h[k];a+=h[k]*HHS[k]}
  return {avg:a/t,t,sm:h['Single man']/t,sw:h['Single woman']/t,fam:(h['Single father']+h['Single mother']+h['Single parent, sex not known']+h['Couple with children']+h['3+ adults with children'])/t,cpl:h['Couple without children']/t,own:w.n===n}}
-let HBM='mix';
-function hbBlock(c){const h=HB[c.id];if(!h)return '';const H=hhAvg(c.n),M=mixOf(c.n),rb=RB[c.id];HBM='mix';
+let HBM='mix',HBB=0;
+function hbBlock(c){const h=HB[c.id];if(!h)return '';const H=hhAvg(c.n),M=mixOf(c.n),rb=RB[c.id];HBM='mix';HBB=h[0];
  return `<div class="hbx"><h3>Build homes instead?</h3><p class="src">Pick the size of home, or let the mix follow who asks ${M.own?esc(c.n):'councils in England'} for help. Change any number.</p>
  <div class="ctl seg" role="group" aria-label="Size of home" id="hbS"><button data-s="mix" aria-pressed="true">Mix this city needs</button><button data-s="1" aria-pressed="false">1 bedroom</button><button data-s="2" aria-pressed="false">2 bedrooms</button><button data-s="3" aria-pressed="false">3 bedrooms</button><button data-s="4" aria-pressed="false">4 bedrooms</button></div>
- <div class="bctl"><label>Homes you build<input id="hbN" type="number" min="1" step="1" value="10" inputmode="numeric"></label><label>Cost of a 2-bedroom home (£)<input id="hbC" type="number" min="10000" step="5000" value="${h[0]}" inputmode="numeric"></label><label class="hbone">People per home<input id="hbP" type="number" min="1" max="10" step="0.1" value="${H.avg.toFixed(2)}" inputmode="decimal"></label><label class="hbone">Rent per month (£)<input id="hbR" type="number" min="0" step="10" value="${rb[0][1]}" inputmode="numeric"></label></div>
+ <div class="bctl"><label>Homes you build<input id="hbN" type="number" min="1" step="1" value="10" inputmode="numeric"></label><label><span id="hbCL">Cost of a 2-bedroom home (£)</span><input id="hbC" type="number" min="10000" step="5000" value="${h[0]}" inputmode="numeric"></label><label class="hbone">People per home<input id="hbP" type="number" min="1" max="10" step="0.1" value="${H.avg.toFixed(2)}" inputmode="decimal"></label><label class="hbone">Rent per month (£)<input id="hbR" type="number" min="0" step="10" value="${rb[0][1]}" inputmode="numeric"></label></div>
  <div class="arw hbmw"><table class="ar" id="hbM"></table></div>
  <h4 class="sh">If you build and rent them out</h4><div class="ck" id="hbO"></div><h4 class="sh">For the council</h4><div class="ck" id="hbA"></div>
  <h4 class="sh">Where each number comes from</h4><ul class="hbs">
@@ -611,10 +611,10 @@ function hbBlock(c){const h=HB[c.id];if(!h)return '';const H=hhAvg(c.n),M=mixOf(
  <li><b>Homes needed.</b> ${c.partial?(c.hh?`${num(c.hh)} households in temporary accommodation, one home each.`:'No count of households published in a comparable form.'):`${num(c.ta)} people in temporary accommodation (<a href="${SHPDF}" target="_blank" rel="noopener">Shelter, June 2025</a>) ÷ people per home, split by the mix.`}</li>
  <li><b>Council spending per person.</b> ${c.partial?'Not worked out: the spending figure here covers only part of the accommodation.':(spOf(c).total?`${exa(spOf(c).total*1e6)} spent in 2025/26 (<a href="${RO4U}" target="_blank" rel="noopener">MHCLG RO4</a>) ÷ ${num(c.ta)} people (<a href="${SHPDF}" target="_blank" rel="noopener">Shelter, June 2025</a>) = ${exa(spOf(c).total*1e6/c.ta)} a year (calculated).`:`${esc(c.n)} reported £0 in its 2025/26 return (<a href="${RO4U}" target="_blank" rel="noopener">MHCLG RO4</a>).`)} What the council stops spending = people housed × this figure; “if the council pays your rent” takes off a year’s rent.</li>
  </ul></div>`}
-function hbSet(c,m){HBM=m;$('hbS').querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.s===String(m)));
+function hbSet(c,m){HBM=m;const zz=m==='mix'?2:+m;$('hbC').value=Math.round(HBB*AREA_M2[zz-1]/70);$('hbCL').textContent=m==='mix'?'Cost of a 2-bedroom home (£; other sizes scale by floor area)':`Cost of a ${zz}-bedroom home (£)`;$('hbS').querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.s===String(m)));
  document.querySelectorAll('.hbone').forEach(l=>l.style.display=m==='mix'?'none':'');
  if(m!=='mix'){const M=mixOf(c.n),z=+m;$('hbP').value=M.o[z-1].pp.toFixed(2);$('hbR').value=RB[c.id][0][z-1]}hbDraw(c)}
-function hbDraw(c){const h=HB[c.id];if(!h||!$('hbO'))return;const n=Math.max(0,Math.round(+$('hbN').value||0)),c2=Math.max(0,+$('hbC').value||0),rb=RB[c.id],M=mixOf(c.n);
+function hbDraw(c){const h=HB[c.id];if(!h||!$('hbO'))return;const n=Math.max(0,Math.round(+$('hbN').value||0)),zc=HBM==='mix'?2:+HBM;HBB=Math.max(0,+$('hbC').value||0)*70/AREA_M2[zc-1];const c2=HBB,rb=RB[c.id],M=mixOf(c.n);
  const costZ=z=>c2*AREA_M2[z-1]/70;let rows;
  if(HBM==='mix'){let left=n;rows=M.o.map((x,i)=>{let k=i===3?left:Math.round(n*x.sh);k=Math.min(k,left);left-=k;return {z:x.z,k,sh:x.sh,cost:costZ(x.z),rent:rb[0][x.z-1],pp:x.pp}})}
  else{const z=+HBM;rows=[{z,k:n,sh:1,cost:costZ(z),rent:Math.max(0,+$('hbR').value||0),pp:Math.max(.1,+$('hbP').value||1)}]}
