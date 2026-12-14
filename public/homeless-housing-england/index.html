@@ -9,7 +9,7 @@
 <meta property="og:description" content="What British councils spend housing homeless households in temporary accommodation, B&Bs and hotels: official figures by city.">
 <link rel="icon" href="/favicon.svg">
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700&family=Fraunces:opsz,wght@9..144,400;9..144,500;9..144,600&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Source+Serif+4:opsz,wght@8..60,600;8..60,700&display=swap" rel="stylesheet">
 <style>
 /* VOICE: a serious data report from a newspaper graphics desk; finding first, calm, exact.
    IDEA: a weekly's long-form data special: masthead, big finding, a model to explore, then numbered evidence and full tables.
@@ -19,8 +19,8 @@
 :root{color-scheme:light dark;--bg:light-dark(#ffffff,#10191e);--ink:light-dark(#121212,#e9eef1);--mute:light-dark(#5a666e,#97a7b1);--red:light-dark(#e3120b,#ff5a4c);--slate:light-dark(#2e6f8e,#6fb3d3);--panel:light-dark(#e3ecf0,#17252d);--rule:light-dark(#cfdbe1,#2b3b45)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}html{scroll-behavior:smooth;scroll-padding-top:72px}
-body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 Geist,system-ui,sans-serif;overflow-x:clip}
-h1,h2,h3{font-family:"Fraunces",Georgia,serif;font-weight:600;line-height:1.08;text-wrap:balance;margin:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 Inter,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:"Source Serif 4",Georgia,serif;font-weight:600;line-height:1.08;text-wrap:balance;margin:0}
 h2{font-size:clamp(28px,3.6vw,40px);margin-bottom:10px}h3{font-size:21px;margin-bottom:12px}
 a{color:var(--slate)}.band{padding:clamp(40px,6vw,88px) max(5vw,16px);border-top:1px solid var(--rule)}.wrap{max-width:1240px;margin:0 auto}
 .kicker{font-size:14px;font-weight:600;color:var(--red);margin-bottom:10px}.dek{color:var(--mute);max-width:68ch;margin:6px 0 26px;font-size:17px}.src{font-size:13px;color:var(--mute);margin-top:12px}.ks{display:block;font-size:12px;color:var(--mute);margin-top:6px;text-decoration:underline;text-underline-offset:2px}.src a{color:inherit;text-decoration:underline;text-underline-offset:2px}.arw{max-height:330px;overflow:auto;border-top:1px solid var(--rule);border-bottom:1px solid var(--rule)}.ar{width:100%;table-layout:fixed;font-size:12.5px}.ar th,.ar td{padding:5px 4px;white-space:normal;overflow-wrap:anywhere}.ar th{position:sticky;top:0;background:var(--bg);font-size:12px}.ar th:first-child{width:38%}.ar .n{text-align:right;font-variant-numeric:tabular-nums}.ar tr.me td{font-weight:700;color:var(--red)}.csrc{list-style:none;padding:0;margin:0 0 4px;font-size:13px}.csrc li{display:flex;flex-wrap:wrap;gap:2px 10px;padding:6px 0;border-top:1px solid var(--rule);min-width:0}.csrc span{color:var(--mute);flex:1 1 180px;min-width:0}.csrc a{flex:0 1 auto;min-width:0;overflow-wrap:anywhere;font-weight:600}
@@ -37,7 +37,7 @@ table{border-collapse:collapse;width:100%;font-size:14px}th,td{padding:9px 8px;b
 <style>
 .nav{position:sticky;top:0;z-index:20;background:color-mix(in srgb,var(--bg) 92%,transparent);backdrop-filter:blur(8px);border-bottom:1px solid var(--rule)}
 .nav .wrap{display:flex;align-items:center;gap:20px;padding:0 max(5vw,16px);height:60px}
-.brand{font:700 18px "Fraunces",Georgia,serif;white-space:nowrap;display:flex;align-items:center;gap:10px;text-decoration:none;color:var(--ink)}.brand i{width:14px;height:14px;background:var(--red);display:block}
+.brand{font:700 18px "Source Serif 4",Georgia,serif;white-space:nowrap;display:flex;align-items:center;gap:10px;text-decoration:none;color:var(--ink)}.brand i{width:14px;height:14px;background:var(--red);display:block}
 .links{display:flex;gap:4px;overflow-x:auto;margin-left:auto;scrollbar-width:none}.links a{flex:none;color:var(--ink);text-decoration:none;font-size:14px;padding:8px 10px;border-bottom:2px solid transparent}.links a.on{border-color:var(--red)}
 .prog{position:absolute;left:0;bottom:-1px;height:2px;background:var(--red);width:0}
 @media(max-width:700px){.brand span{display:none}}
@@ -50,12 +50,12 @@ table{border-collapse:collapse;width:100%;font-size:14px}th,td{padding:9px 8px;b
 .hero .dek{font-size:19px;max-width:64ch}
 .kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));border-top:3px solid var(--ink);margin-top:34px}
 .kpi{padding:18px 20px 18px 0;border-right:1px solid var(--rule);margin-right:20px}.kpi:last-child{border-right:0}
-.kpi b{display:block;font:700 clamp(34px,4vw,48px)/1.05 "Fraunces",Georgia,serif;font-variant-numeric:tabular-nums}
+.kpi b{display:block;font:700 clamp(34px,4vw,48px)/1.05 "Source Serif 4",Georgia,serif;font-variant-numeric:tabular-nums}
 .kpi span{font-size:14px;color:var(--mute)}.kpi i{font-style:normal;font-weight:600;color:var(--slate);font-size:13px;display:block;margin-top:6px}
 .meta{font-size:13px;color:var(--mute);margin-top:18px}
-.hero h1.law{font:500 clamp(22px,2.7vw,32px)/1.38 "Fraunces",Georgia,serif;max-width:52ch;letter-spacing:0;border-left:4px solid var(--red);padding-left:20px}
-.hero h1.law em{font-style:normal;color:var(--red);font-weight:700}.hero h1.law .sec{display:inline-block;font:700 13px/1 Geist,sans-serif;background:var(--ink);color:var(--bg);padding:5px 8px;margin-right:8px;vertical-align:4px}
-.who3{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:24px;margin:30px 0 8px}.who3 div{border-top:2px solid var(--ink);padding-top:12px}.who3 b{display:block;font:600 19px/1.2 "Fraunces",Georgia,serif;margin-bottom:6px}.who3 p{margin:0;color:var(--mute);font-size:15px}
+.hero h1.law{font:500 clamp(22px,2.7vw,32px)/1.38 "Source Serif 4",Georgia,serif;max-width:52ch;letter-spacing:0;border-left:4px solid var(--red);padding-left:20px}
+.hero h1.law em{font-style:normal;color:var(--red);font-weight:700}.hero h1.law .sec{display:inline-block;font:700 13px/1 Inter,sans-serif;background:var(--ink);color:var(--bg);padding:5px 8px;margin-right:8px;vertical-align:4px}
+.who3{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:24px;margin:30px 0 8px}.who3 div{border-top:2px solid var(--ink);padding-top:12px}.who3 b{display:block;font:600 19px/1.2 "Source Serif 4",Georgia,serif;margin-bottom:6px}.who3 p{margin:0;color:var(--mute);font-size:15px}
 .hero h2.cons{font-size:clamp(22px,2.6vw,30px);margin:38px 0 0;max-width:52ch}
 
 </style>
@@ -80,7 +80,7 @@ table{border-collapse:collapse;width:100%;font-size:14px}th,td{padding:9px 8px;b
 
 <style>
 .find{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));border-top:1px solid var(--rule)}
-.find div{padding:22px 24px 22px 0;border-bottom:1px solid var(--rule)}.find b{display:block;font:600 22px/1.2 "Fraunces",Georgia,serif;margin-bottom:6px}.find p{margin:0;color:var(--mute);font-size:15px}
+.find div{padding:22px 24px 22px 0;border-bottom:1px solid var(--rule)}.find b{display:block;font:600 22px/1.2 "Source Serif 4",Georgia,serif;margin-bottom:6px}.find p{margin:0;color:var(--mute);font-size:15px}
 </style>
 <section class="band" style="padding-top:0;border-top:0"><div class="wrap find rv">
   <div><b>Two-thirds goes on the costliest rooms</b><p>£1.78bn of England’s bill went on B&Bs and nightly-paid accommodation in 2025/26.</p></div>
@@ -93,9 +93,9 @@ table{border-collapse:collapse;width:100%;font-size:14px}th,td{padding:9px 8px;b
 .map{display:grid;grid-template-columns:minmax(0,1.7fr) minmax(0,1fr);gap:28px;align-items:start}
 .stage{position:relative;height:clamp(380px,48vw,540px);background:var(--panel);overflow:hidden}
 .tile{position:absolute;border:0;padding:8px 10px;text-align:left;color:#fff;background:var(--slate);box-shadow:inset 0 0 0 1.5px var(--bg);overflow:hidden;transition:left .7s cubic-bezier(.2,.7,.2,1),top .7s cubic-bezier(.2,.7,.2,1),width .7s cubic-bezier(.2,.7,.2,1),height .7s cubic-bezier(.2,.7,.2,1),background .3s,opacity .4s;font-size:13px;line-height:1.25}
-.tile b{display:block;font:600 15px/1.15 'Fraunces',Georgia,serif;overflow-wrap:anywhere;hyphens:auto}.tile span{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.tile.md{padding:6px 7px}.tile.md b{font-size:12.5px}.tile.md span{font-size:11.5px}.tile.big b{font-size:clamp(20px,2.4vw,30px)}.tile span{opacity:.92;font-variant-numeric:tabular-nums}.tile:hover{filter:brightness(1.12)}.tile.pt{background:repeating-linear-gradient(135deg,#4a3422 0 10px,#2b1a07 10px 20px)}.tile.pt.on{background:var(--red)}.tile.on{background:var(--red)}.tile.sm b,.tile.sm span{display:none}
+.tile b{display:block;font:600 15px/1.15 'Source Serif 4',Georgia,serif;overflow-wrap:anywhere;hyphens:auto}.tile span{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.tile.md{padding:6px 7px}.tile.md b{font-size:12.5px}.tile.md span{font-size:11.5px}.tile.big b{font-size:clamp(20px,2.4vw,30px)}.tile span{opacity:.92;font-variant-numeric:tabular-nums}.tile:hover{filter:brightness(1.12)}.tile.pt{background:repeating-linear-gradient(135deg,#3f7f9c 0 10px,#2e6f8e 10px 20px)}.tile.pt.on{background:var(--red)}.tile.on{background:var(--red)}.tile.sm b,.tile.sm span{display:none}
 .mixrow{display:grid;grid-template-columns:minmax(0,9em) minmax(0,1fr) 5.5em;gap:10px;align-items:center;padding:5px 10px;font-size:13px;background:none;border:0;text-align:left;width:100%}.mixrow.on{font-weight:700}.mixbar{display:flex;height:22px;background:var(--bg)}.mixbar i{display:block;height:100%;transition:width .7s ease}.mixrow .v{text-align:right;font-variant-numeric:tabular-nums}
-.tip{position:fixed;z-index:50;pointer-events:none;background:var(--bg);color:var(--ink);border:1px solid var(--rule);border-top:3px solid var(--red);box-shadow:0 8px 24px rgba(0,0,0,.18);padding:12px 14px;font-size:13px;line-height:1.4;width:min(360px,calc(100vw - 24px));box-sizing:border-box;overflow:hidden;opacity:0;transition:opacity .15s}.tip.show{opacity:1}.tip h5{margin:0 0 6px;font:600 17px/1.2 'Fraunces',Georgia,serif}.tip table{font-size:12.5px;margin:4px 0;width:100%;table-layout:fixed}.tip td{padding:3px 0;border:0;white-space:normal;vertical-align:top;overflow-wrap:anywhere}.tip td:first-child{width:auto}.tip td.n{padding-left:8px;white-space:nowrap;text-align:right;width:6.6em}.tip td.n.k{width:3.6em}.tip *{max-width:100%}.tip div{overflow-wrap:anywhere}.tip .k{color:var(--mute)}.tip .big{font:600 20px/1.2 'Fraunces',Georgia,serif;font-variant-numeric:tabular-nums}.tip hr{border:0;border-top:1px solid var(--rule);margin:7px 0}
+.tip{position:fixed;z-index:50;pointer-events:none;background:var(--bg);color:var(--ink);border:1px solid var(--rule);border-top:3px solid var(--red);box-shadow:0 8px 24px rgba(0,0,0,.18);padding:12px 14px;font-size:13px;line-height:1.4;width:min(360px,calc(100vw - 24px));box-sizing:border-box;overflow:hidden;opacity:0;transition:opacity .15s}.tip.show{opacity:1}.tip h5{margin:0 0 6px;font:600 17px/1.2 'Source Serif 4',Georgia,serif}.tip table{font-size:12.5px;margin:4px 0;width:100%;table-layout:fixed}.tip td{padding:3px 0;border:0;white-space:normal;vertical-align:top;overflow-wrap:anywhere}.tip td:first-child{width:auto}.tip td.n{padding-left:8px;white-space:nowrap;text-align:right;width:6.6em}.tip td.n.k{width:3.6em}.tip *{max-width:100%}.tip div{overflow-wrap:anywhere}.tip .k{color:var(--mute)}.tip .big{font:600 20px/1.2 'Source Serif 4',Georgia,serif;font-variant-numeric:tabular-nums}.tip hr{border:0;border-top:1px solid var(--rule);margin:7px 0}
 .legend{display:flex;flex-wrap:wrap;gap:6px 14px;font-size:13px;color:var(--mute);margin-top:10px}.legend span{display:inline-flex;align-items:center;gap:6px}.legend i{width:11px;height:11px;display:inline-block}
 .lab{position:absolute;left:0;top:0;pointer-events:none;font-size:12px;line-height:1.2;white-space:nowrap;background:var(--bg);border:1px solid var(--rule);padding:3px 6px}
 .lab b{display:block;font-size:13px}.lab.on{border-color:var(--red);color:var(--red)}
@@ -107,8 +107,8 @@ table{border-collapse:collapse;width:100%;font-size:14px}th,td{padding:9px 8px;b
 .chip[aria-pressed=true]{background:var(--panel);border-color:var(--slate);font-weight:600}.chip.act{box-shadow:inset 0 -3px 0 var(--red)}
 .card{border-top:2px solid var(--red);padding-top:14px;scroll-margin-top:72px}.card.flash h3{animation:fl .6s ease}@keyframes fl{from{color:var(--red);transform:translateX(-6px)}to{transform:none}}.card h3{font-size:30px}.badge{display:inline-block;font-size:13px;font-weight:600;padding:3px 8px;background:var(--panel);margin:4px 0 14px}
 .stats{display:grid;grid-template-columns:1fr 1fr;gap:14px 18px;margin-bottom:14px}.stats div{border-bottom:1px solid var(--rule);padding-bottom:8px}
-.stats b{display:block;font:600 24px/1.15 "Fraunces",Georgia,serif;font-variant-numeric:tabular-nums}.stats span{font-size:13px;color:var(--mute)}
-.note{font-size:15px}.note p{margin:0 0 8px}.sh{font:600 14px Geist,sans-serif;color:var(--mute);margin:16px 0 8px}.stk{display:flex;height:18px;margin:4px 0 8px;background:var(--panel)}.stk i{display:block;height:100%}.sp{font-size:13px;margin-bottom:8px;table-layout:fixed;width:100%}.sp td:nth-child(2){width:22%}.sp td:nth-child(3){width:24%}.sp td:nth-child(4){width:24%}.sp td{padding:5px 3px;font-size:12px}.sp td:first-child{white-space:normal}.dot{display:inline-block;width:9px;height:9px;background:var(--slate);margin-right:6px}.dot.r{background:var(--red)}.nodata{padding:30px;color:var(--mute)}
+.stats b{display:block;font:600 24px/1.15 "Source Serif 4",Georgia,serif;font-variant-numeric:tabular-nums}.stats span{font-size:13px;color:var(--mute)}
+.note{font-size:15px}.note p{margin:0 0 8px}.sh{font:600 14px Inter,sans-serif;color:var(--mute);margin:16px 0 8px}.stk{display:flex;height:18px;margin:4px 0 8px;background:var(--panel)}.stk i{display:block;height:100%}.sp{font-size:13px;margin-bottom:8px;table-layout:fixed;width:100%}.sp td:nth-child(2){width:22%}.sp td:nth-child(3){width:24%}.sp td:nth-child(4){width:24%}.sp td{padding:5px 3px;font-size:12px}.sp td:first-child{white-space:normal}.dot{display:inline-block;width:9px;height:9px;background:var(--slate);margin-right:6px}.dot.r{background:var(--red)}.nodata{padding:30px;color:var(--mute)}
 .rank{display:grid;gap:6px}.row{display:grid;grid-template-columns:9.5em minmax(0,1fr) 7.5em;gap:10px;align-items:center;font-size:14px;background:none;border:0;padding:4px 0;text-align:left;width:100%}
 .row .bar{display:block;height:22px;background:var(--slate);transition:width .7s ease}.row.on .bar{background:var(--red)}.row.on{font-weight:600}.row .v{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
 @media(max-width:860px){.map{grid-template-columns:1fr}}
@@ -149,7 +149,7 @@ table{border-collapse:collapse;width:100%;font-size:14px}th,td{padding:9px 8px;b
 .fig{position:relative;min-height:320px}.fig>svg{position:absolute;inset:0;width:100%;height:100%}
 .draw path.ln{stroke-dasharray:var(--len);stroke-dashoffset:var(--len);transition:stroke-dashoffset 2.2s ease}.draw.in path.ln{stroke-dashoffset:0}
 .night{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;margin-top:8px}.night div{border-top:3px solid var(--slate);padding-top:10px}.night div.hi{border-color:var(--red)}
-.night b{display:block;font:700 clamp(28px,3.4vw,40px)/1 "Fraunces",Georgia,serif}.night span{font-size:14px;color:var(--mute)}
+.night b{display:block;font:700 clamp(28px,3.4vw,40px)/1 "Source Serif 4",Georgia,serif}.night span{font-size:14px;color:var(--mute)}
 </style>
 <section class="band" id="spending"><div class="wrap">
   <div class="kicker">02 · Spending</div>
@@ -164,7 +164,7 @@ table{border-collapse:collapse;width:100%;font-size:14px}th,td{padding:9px 8px;b
   </div>
 </div></section>
 
-<style>.mini{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,180px),1fr));gap:0;border-top:1px solid var(--rule);margin-top:8px}.mini div{padding:14px 16px 14px 0;border-bottom:1px solid var(--rule)}.mini b{display:block;font:600 26px/1.1 "Fraunces",Georgia,serif;font-variant-numeric:tabular-nums}.mini span{font-size:13px;color:var(--mute)}</style>
+<style>.mini{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,180px),1fr));gap:0;border-top:1px solid var(--rule);margin-top:8px}.mini div{padding:14px 16px 14px 0;border-bottom:1px solid var(--rule)}.mini b{display:block;font:600 26px/1.1 "Source Serif 4",Georgia,serif;font-variant-numeric:tabular-nums}.mini span{font-size:13px;color:var(--mute)}</style>
 <section class="band" id="people"><div class="wrap">
   <div class="kicker">03 · Households</div>
   <h2>A record 136,280 households, and still rising</h2>
@@ -184,7 +184,7 @@ table{border-collapse:collapse;width:100%;font-size:14px}th,td{padding:9px 8px;b
 </div></section>
 
 <style>
-.who-k{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,190px),1fr));border-top:3px solid var(--ink);margin:18px 0 28px}.who-k div{padding:14px 16px 14px 0;border-bottom:1px solid var(--rule)}.who-k b{display:block;font:700 clamp(26px,3vw,36px)/1.05 "Fraunces",Georgia,serif;font-variant-numeric:tabular-nums}.who-k span{font-size:13px;color:var(--mute)}
+.who-k{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,190px),1fr));border-top:3px solid var(--ink);margin:18px 0 28px}.who-k div{padding:14px 16px 14px 0;border-bottom:1px solid var(--rule)}.who-k b{display:block;font:700 clamp(26px,3vw,36px)/1.05 "Source Serif 4",Georgia,serif;font-variant-numeric:tabular-nums}.who-k span{font-size:13px;color:var(--mute)}
 .who-g{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,460px),1fr));gap:36px 44px}
 .wb{display:grid;gap:7px}.wr{display:grid;grid-template-columns:minmax(0,10.5em) minmax(0,1fr) auto;gap:10px;align-items:center;font-size:14px}.wr .t{display:block;height:20px;background:var(--panel)}.wr .t i{display:block;height:100%;background:var(--slate);transition:width .8s cubic-bezier(.2,.7,.2,1)}.wr.hi .t i{background:var(--red)}.wr em{font-style:normal;font-variant-numeric:tabular-nums;white-space:nowrap;text-align:right;min-width:7.5em}.wr em small{color:var(--mute);font-size:12px;margin-left:4px}
 #whoSel{font:inherit;font-size:16px;padding:9px 12px;min-height:44px;border:1px solid var(--rule);background:var(--bg);color:var(--ink);min-width:min(100%,260px)}
@@ -208,7 +208,7 @@ table{border-collapse:collapse;width:100%;font-size:14px}th,td{padding:9px 8px;b
 <style>
 .nat{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:24px}
 .nat article{border-top:3px solid var(--slate);padding-top:14px}.nat article.hi{border-color:var(--red)}
-.nat h3{margin-bottom:4px}.nat .big{font:700 34px/1.1 "Fraunces",Georgia,serif;font-variant-numeric:tabular-nums}.nat .lbl{font-size:13px;color:var(--mute);margin-bottom:12px}
+.nat h3{margin-bottom:4px}.nat .big{font:700 34px/1.1 "Source Serif 4",Georgia,serif;font-variant-numeric:tabular-nums}.nat .lbl{font-size:13px;color:var(--mute);margin-bottom:12px}
 .nat ul{margin:0;padding-left:18px;font-size:15px}.nat li{margin-bottom:6px}
 </style>
 <section class="band" id="nations"><div class="wrap">
@@ -253,7 +253,7 @@ body.cm header#top,body.cm section.band:not(#citypage):not(#who){display:none}bo
 .back{display:inline-block;font-size:14px;margin-bottom:18px}
 .ck{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,150px),1fr));gap:14px 20px;margin:26px 0 34px}
 .ck div{border-top:3px solid var(--slate);padding-top:10px;min-width:0}.ck div.hi{border-color:var(--red)}
-.ck b{display:block;font:700 clamp(24px,2.8vw,34px)/1.1 "Fraunces",Georgia,serif;font-variant-numeric:tabular-nums;overflow-wrap:anywhere}.ck span{font-size:13px;color:var(--mute)}
+.ck b{display:block;font:700 clamp(24px,2.8vw,34px)/1.1 "Source Serif 4",Georgia,serif;font-variant-numeric:tabular-nums;overflow-wrap:anywhere}.ck span{font-size:13px;color:var(--mute)}
 .cgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,420px),1fr));gap:36px;margin-bottom:36px}.cgrid>div{min-width:0}
 .cnav{display:flex;justify-content:space-between;gap:12px;border-top:1px solid var(--rule);padding-top:16px;font-size:15px}
 .openc{display:inline-block;margin:2px 0 12px;font-weight:600;font-size:14px}
@@ -406,11 +406,10 @@ const io=new IntersectionObserver(es=>{for(const e of es){if(!e.isIntersecting)c
  el.querySelectorAll('[data-count]').forEach(countUp);el.querySelectorAll('.hb i[data-w]').forEach(i=>i.style.width=i.dataset.w);io.unobserve(el)}},{threshold:.15});
 
 function chips(){$('chips').innerHTML=C.map(c=>`<button class="chip${c.id===active?' act':''}" data-id="${c.id}" aria-pressed="${sel.has(c.id)}">${esc(c.n)}${c.partial?'*':''}</button>`).join('')}
-const SPC={bnb:'#ff6f1e',nightly:'#ce500a',leased:'#2b1a07',hostels:'#8b5e3c',stock:'#bebcbb',other:'#e2cdb8',admin:'#6f5f52'};
 function spendBlock(p){const T=p.total*1e6;if(!T)return '<p class="src">This council reported no spending on the temporary accommodation lines of its 2025/26 return.</p>';
- const seg=TY.filter(t=>p[t[0]]>0).map((t,i)=>`<i title="${esc(t[1])}: ${gbp(p[t[0]]*1e6)}" style="width:${p[t[0]]/p.total*100}%;background:${SPC[t[0]]}"></i>`).join('');
+ const seg=TY.filter(t=>p[t[0]]>0).map((t,i)=>`<i title="${esc(t[1])}: ${gbp(p[t[0]]*1e6)}" style="width:${p[t[0]]/p.total*100}%;background:${t[0]==='bnb'?'var(--red)':'var(--slate)'};opacity:${t[0]==='bnb'?1:Math.max(.3,1-i*.12)}"></i>`).join('');
  return `<div class="stats"><div><b>${gbp(T)}</b><span>spent in 2025/26</span></div><div><b>${gbp(T/12)}</b><span>a month</span></div><div><b>${gbp(T/365)}</b><span>a day</span></div><div><b>${p.net==null?'—':gbp(p.net*1e6)}</b><span>net cost to the council, after rent and housing benefit${p.net==null?' (not published)':''}</span></div></div>
- <div class="stk">${seg}</div><table class="sp"><tbody>${TY.filter(t=>p[t[0]]>0).map(t=>`<tr><td><span class="dot" style="background:${SPC[t[0]]}"></span>${esc(t[1])}</td><td class="n">${gbp(p[t[0]]*1e6)}</td><td class="n">${gbp(p[t[0]]*1e6/12)}/mo</td><td class="n">${gbp(p[t[0]]*1e6/365)}/day</td></tr>`).join('')}</tbody></table>`}
+ <div class="stk">${seg}</div><table class="sp"><tbody>${TY.filter(t=>p[t[0]]>0).map(t=>`<tr><td><span class="dot${t[0]==='bnb'?' r':''}"></span>${esc(t[1])}</td><td class="n">${gbp(p[t[0]]*1e6)}</td><td class="n">${gbp(p[t[0]]*1e6/12)}/mo</td><td class="n">${gbp(p[t[0]]*1e6/365)}/day</td></tr>`).join('')}</tbody></table>`}
 const SRC={"london": [["Spending of the 33 boroughs (RO4 2025/26)", "MHCLG revenue outturn", "https://www.gov.uk/government/statistics/local-authority-revenue-expenditure-and-financing-england-2025-to-2026-individual-local-authority-data-outturn"], ["People and “1 in 45”", "Shelter, Homelessness in England 2025 (PDF)", "https://assets.ctfassets.net/6sxvmndnpn0s/26Wowz3T4DNhw8sN7qUWpC/ec6da1404fa49382411f475e281a67af/FINAL_-_SHELTER_-_HOMELESSNESS_IN_ENGLAND_2025.pdf"], ["£5.5m a day, 2024/25", "LSE / London Councils", "https://www.lse.ac.uk/news/london-boroughs-face-740-million-temporary-accommodation-shortfall"], ["About 75,000 households", "Centre for Homelessness Impact", "https://www.homelessnessimpact.org/news/record-high-levels-of-london-households-in-temporary-accommodation"], ["Newham, over £100m a year", "Newham Council cabinet papers", "https://opencouncil.network/meetings/83403"]], "birmingham": [["Spending (RO4 2025/26)", "MHCLG revenue outturn", "https://www.gov.uk/government/statistics/local-authority-revenue-expenditure-and-financing-england-2025-to-2026-individual-local-authority-data-outturn"], ["People and “1 in 61”", "Shelter, Homelessness in England 2025 (PDF)", "https://assets.ctfassets.net/6sxvmndnpn0s/26Wowz3T4DNhw8sN7qUWpC/ec6da1404fa49382411f475e281a67af/FINAL_-_SHELTER_-_HOMELESSNESS_IN_ENGLAND_2025.pdf"], ["Family kept 58 weeks in a B&B", "Local Government Lawyer, Ombudsman ruling", "https://localgovernmentlawyer.co.uk/housing-law/397-housing-news/58644-council-left-family-in-b-b-accommodation-for-a-year-more-than-maximum-allowed-period-ombudsman"]], "manchester": [["Spending (RO4 2025/26)", "MHCLG revenue outturn", "https://www.gov.uk/government/statistics/local-authority-revenue-expenditure-and-financing-england-2025-to-2026-individual-local-authority-data-outturn"], ["People and “1 in 61”", "Shelter, Homelessness in England 2025 (PDF)", "https://assets.ctfassets.net/6sxvmndnpn0s/26Wowz3T4DNhw8sN7qUWpC/ec6da1404fa49382411f475e281a67af/FINAL_-_SHELTER_-_HOMELESSNESS_IN_ENGLAND_2025.pdf"], ["B&B use from 808 to 17 households, £22.5m saving", "Manchester City Council, LGA presentation (PDF)", "https://local.gov.uk/sites/default/files/documents/Cllr%20Joanna%20Midgley%2C%20Deputy%20Leader%2C%20Manchester%20City%20Council.pdf"], ["Greater Manchester £75m a year", "Local Government Lawyer", "https://www.localgovernmentlawyer.co.uk/housing-law/397-housing-news/58649-greater-manchester-launches-housing-first-unit-as-costs-of-temporary-accommodation-reaches-75m-a-year"]], "slough": [["Spending (RO4 2025/26)", "MHCLG revenue outturn", "https://www.gov.uk/government/statistics/local-authority-revenue-expenditure-and-financing-england-2025-to-2026-individual-local-authority-data-outturn"], ["People and “1 in 43”", "Shelter, Homelessness in England 2025 (PDF)", "https://assets.ctfassets.net/6sxvmndnpn0s/26Wowz3T4DNhw8sN7qUWpC/ec6da1404fa49382411f475e281a67af/FINAL_-_SHELTER_-_HOMELESSNESS_IN_ENGLAND_2025.pdf"], ["£17.5m forecast overspend", "Slough Borough Council, finance update", "https://www.slough.gov.uk/news/article/601/quarter-two-finance-update"]], "glasgow": [["£67.8m on hotels and B&Bs 2025/26, £43.3m the year before", "Scottish Daily Express", "https://www.scottishdailyexpress.co.uk/news/politics/snp-glasgow-city-council-spends-37101777"], ["More than £84m planned for 2026/27", "Glasgow Express", "https://glasgowexpress.co.uk/local/glasgow-council/glasgow-city-council-homeless-bb-costs-surge-to-84m-glasgow-2026/"], ["4,867 households in temporary accommodation", "Glasgow City HSCP report, Feb 2026 (PDF)", "https://glasgowcity.hscp.scot/sites/default/files/publications/Item%20No%2007%20-%20Glasgow%20City%20HSCP%20Temporary%20Accommodation%20Strategy%20-%20Consultation%20and%20Engagement.pdf"], ["3,740 breaches of the Unsuitable Accommodation Order", "Scottish Government, Homelessness in Scotland 2025-26", "https://www.gov.scot/publications/homelessness-in-scotland-2025-26/pages/temporary-accommodation/"], ["£73.5m in 2023/24", "The Scotsman", "https://www.scotsman.com/news/politics/homelessness-scotland-housing-temporary-accommodation-snp-glasgow-edinburgh-city-councils-4801315"]], "edinburgh": [["£40.5m a year (November 2025)", "Scottish Housing News", "https://www.scottishhousingnews.com/articles/edinburgh-signs-ps155m-contract-to-expand-supported-homeless-accommodation"], ["Almost 5,500 households", "City of Edinburgh Council", "https://www.edinburgh.gov.uk/news/article/14304/housing-homelessness-and-fair-work-convener-reflects-on-world-homeless-day"], ["517 days average stay", "Scottish Government, Homelessness in Scotland 2025-26", "https://www.gov.scot/publications/homelessness-in-scotland-2025-26/pages/temporary-accommodation/"], ["£26.4m on hostels and B&Bs, 2024/25", "STV News", "https://news.stv.tv/scotland/councils-spend-100m-on-hostels-and-bbs-for-homeless-in-2024-25-figures-show"], ["£48.5m in 2023/24", "The Scotsman", "https://www.scotsman.com/news/politics/homelessness-scotland-housing-temporary-accommodation-snp-glasgow-edinburgh-city-councils-4801315"], ["Unlicensed HMOs", "Shelter Scotland, Dec 2024", "https://scotland.shelter.org.uk/media/press_releases/shelter_scotland_calls_for_immediate_intervention_against_city_of_edinburgh_council_after_vote_to_strip_homeless_households_of_human_rights"], ["Lasswade Road, 100 households", "City of Edinburgh Council", "https://www.edinburgh.gov.uk/lasswaderoadunit"]], "cardiff": [["£32.4m in 2023/24 (FOI)", "Welsh Conservatives, FOI release", "https://conservatives.wales/node/11808"], ["4 hotels, 326 units", "Cardiff Council scrutiny report (PDF)", "https://cardiff.moderngov.co.uk/documents/s74757/Adroddiad%20Eglurhaol%20Eitem%205.pdf"], ["Wales: 2,187 households in B&Bs and hotels (35%)", "Welsh Government, Homelessness April 2025–March 2026", "https://gov.wales/homelessness-april-2025-march-2026-html"]], "belfast": [["More than £40m, £7.6m in 2018/19, 36.5% hotels and B&Bs, 600 homes", "NI Assembly Committee for Communities", "https://www.niassembly.gov.uk/news-and-media/press-releases/session-2025-2026/assembly-committee-says-multi-million-pound-spend-on-temporary-accommodation-is-driving-homelessness-crisis"], ["Households in temporary accommodation", "NISRA, homelessness statistics", "https://www.nisra.gov.uk/news/more-8000-households-presented-homeless"]]};
 const SRC0=[["Spending (RO4 2025/26)","MHCLG revenue outturn","https://www.gov.uk/government/statistics/local-authority-revenue-expenditure-and-financing-england-2025-to-2026-individual-local-authority-data-outturn"],["People and “1 in X”","Shelter, Homelessness in England 2025 (PDF)","https://assets.ctfassets.net/6sxvmndnpn0s/26Wowz3T4DNhw8sN7qUWpC/ec6da1404fa49382411f475e281a67af/FINAL_-_SHELTER_-_HOMELESSNESS_IN_ENGLAND_2025.pdf"]];
 const AREA={"manchester": {"a": "Greater Manchester", "r": [["Manchester", 2.267, 0.775, 40.381, 10.678, 8.203, 0.0, 0.0, 62.304, 24.042], ["Salford", 0.592, 10.11, 2.37, 0.173, 1.537, 3.323, 0.0, 18.105, 3.353], ["Trafford", 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0], ["Stockport", 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0], ["Tameside", 3.432, 3.168, 0.0, 0.0, 0.46, 0.0, 0.0, 7.06, -0.367], ["Oldham", 1.245, 6.9, 0.0, 0.0, 0.149, 0.0, 4.331, 12.625, 7.925], ["Rochdale", 1.797, 0.0, 0.0, 1.778, 0.0, 0.013, 0.003, 3.591, 0.198], ["Bury", 2.217, 0.436, 0.509, 0.0, 0.472, 0.0, 0.0, 3.634, 2.431], ["Bolton", 1.623, 0.64, 0.839, 0.943, 0.959, 0.213, 0.378, 5.595, 2.104], ["Wigan", 0.583, 3.232, 0.077, 0.0, 0.0, 0.0, 0.0, 3.892, 2.688]]}, "birmingham": {"a": "West Midlands", "r": [["Birmingham", 45.671, 0.0, 20.551, 8.469, 1.912, 0.0, 8.358, 84.961, 37.586], ["Coventry", 2.275, 1.688, 12.0, 0.747, 4.66, 0.0, 0.0, 21.37, 3.176], ["Wolverhampton", 0.827, 3.909, 0.0, 0.155, 0.0, 0.0, 0.0, 4.891, 1.273], ["Dudley", null, null, null, null, null, null, null, null, null], ["Sandwell", null, null, null, null, null, null, null, null, null], ["Walsall", 0.461, 0.0, 0.0, 0.0, 1.003, 0.0, 0.828, 2.292, 0.194], ["Solihull", 0.169, 0.0, 0.0, 0.235, 0.0, 0.0, 0.0, 0.404, 0.404]]}, "liverpool": {"a": "Liverpool City Region", "r": [["Liverpool", 42.344, 0.0, 6.864, 2.8, 0.0, 0.0, 0.0, 52.008, 45.698], ["Knowsley", 0.487, 0.0, 0.0, 0.0, 0.0, 0.0, 1.23, 1.717, 1.153], ["Sefton", 5.297, 0.0, 0.0, 0.096, 0.0, 0.0, 0.0, 5.393, 3.925], ["St Helens", 0.623, 0.0, 0.0, 0.0, 0.0, 0.013, 0.034, 0.67, 0.119], ["Wirral", 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 8.611, 8.611, 3.923], ["Halton", 0.245, 0.0, 0.0, 0.0, 0.167, 0.0, 0.0, 0.412, 0.338]]}, "leeds": {"a": "West Yorkshire", "r": [["Leeds", 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0], ["Bradford", 2.312, 0.0, 0.0, 0.0, 0.0, 1.842, 0.0, 4.154, 4.04], ["Kirklees", 14.972, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 14.972, 7.383], ["Calderdale", 0.907, 0.0, 0.132, 0.679, 2.23, 0.0, 0.0, 3.948, 2.742], ["Wakefield", 0.571, 0.0, 0.0, 0.0, 1.001, 0.46, 0.884, 2.916, 1.421]]}, "sheffield": {"a": "South Yorkshire", "r": [["Sheffield", 5.883, 0.0, 0.0, 0.0, 0.0, 0.642, 0.0, 6.525, 4.332], ["Rotherham", 0.0, 5.774, 0.0, 0.0, 0.0, 0.0, 0.0, 5.774, 3.716], ["Doncaster", 0.0, 0.0, 0.0, 0.095, 0.0, 0.465, 0.0, 0.56, 0.56], ["Barnsley", 2.361, 0.0, 0.0, 0.692, 0.0, 0.164, 0.163, 3.38, 2.296]]}, "bristol": {"a": "West of England", "r": [["Bristol", 3.237, 13.655, 0.472, 1.32, 0.0, 0.299, 0.0, 18.983, 0.612], ["Bath & North East Somerset", 1.119, 0.0, 0.0, 0.0, 2.163, 0.0, 0.0, 3.282, 1.3], ["South Gloucestershire", 4.929, 0.0, 0.0, 0.0, 0.0, 1.199, 0.667, 6.795, 1.249], ["North Somerset", 0.651, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.651, 0.11]]}, "coventry": {"a": "West Midlands", "r": [["Birmingham", 45.671, 0.0, 20.551, 8.469, 1.912, 0.0, 8.358, 84.961, 37.586], ["Coventry", 2.275, 1.688, 12.0, 0.747, 4.66, 0.0, 0.0, 21.37, 3.176], ["Wolverhampton", 0.827, 3.909, 0.0, 0.155, 0.0, 0.0, 0.0, 4.891, 1.273], ["Dudley", null, null, null, null, null, null, null, null, null], ["Sandwell", null, null, null, null, null, null, null, null, null], ["Walsall", 0.461, 0.0, 0.0, 0.0, 1.003, 0.0, 0.828, 2.292, 0.194], ["Solihull", 0.169, 0.0, 0.0, 0.235, 0.0, 0.0, 0.0, 0.404, 0.404]]}};
@@ -543,7 +542,7 @@ all();
 
 /* ---------- treemap + mix ---------- */
 const st=$('stage');let vmode='tree';
-const TCOL={bnb:'var(--red)',nightly:'#ce500a',leased:'#2b1a07',hostels:'#8b5e3c',stock:'#bebcbb',other:'#e2cdb8',admin:'#6f5f52'};
+const TCOL={bnb:'var(--red)',nightly:'#1f4e66',leased:'var(--slate)',hostels:'#5f97b3',stock:'#8fb8cc',other:'#b7d0dc',admin:'#9aa6ad'};
 function squarify(items,x,y,w,h){const out=[];let rest=items.slice();const tot=rest.reduce((s,i)=>s+i.v,0);if(!tot||w<=0||h<=0)return out;const scale=w*h/tot;rest=rest.map(i=>({...i,a:i.v*scale}));
  while(rest.length){const short=Math.min(w,h);let row=[],best=Infinity;
   while(rest.length){const cand=row.concat(rest[0]),sum=cand.reduce((s,i)=>s+i.a,0),mx=Math.max(...cand.map(i=>i.a)),mn=Math.min(...cand.map(i=>i.a)),worst=Math.max(short*short*mx/(sum*sum),sum*sum/(short*short*mn));if(worst<=best){best=worst;row=cand;rest.shift()}else break}
@@ -575,7 +574,7 @@ const roS=new ResizeObserver(()=>G.update());roS.observe(st);G.update();
 /* exact hover info */
 const tip=$('tip');const ex=v=>'£'+Math.round(v).toLocaleString('en-GB');
 function cityTip(c){const p=spOf(c),T=p.total*1e6,selTot=vis().filter(x=>!x.partial).reduce((a,x)=>a+spOf(x).total,0);
- const rows=TY.filter(t=>p[t[0]]>0).map(t=>`<tr><td><span class="dot" style="background:${SPC[t[0]]}"></span>${esc(t[1])}</td><td class="n">${ex(p[t[0]]*1e6)}</td><td class="n k">${(p[t[0]]/p.total*100).toFixed(1)}%</td></tr>`).join('');
+ const rows=TY.filter(t=>p[t[0]]>0).map(t=>`<tr><td><span class="dot${t[0]==='bnb'?' r':''}"></span>${esc(t[1])}</td><td class="n">${ex(p[t[0]]*1e6)}</td><td class="n k">${(p[t[0]]/p.total*100).toFixed(1)}%</td></tr>`).join('');
  return `<h5>${esc(c.n)}</h5><div class="k">${c.partial?esc(c.scope):'Temporary accommodation spending, 2025/26'}</div><div class="big">${T?ex(T):'£0 reported'}</div>
  ${T?`<div class="k">${ex(T/12)} a month · ${ex(T/365)} a day${selTot&&!c.partial?` · ${(p.total/selTot*100).toFixed(1)}% of the English cities shown`:''}</div><table>${rows}</table>${p.net!=null?`<div class="k">Net cost to council: <b>${ex(p.net*1e6)}</b></div>`:''}`:''}
  <hr><div class="k">${c.partial?(c.hh?`${esc(c.hhNote)}: <b>${num(c.hh)}</b>`:'No comparable homeless count published'):`People in council temporary accommodation (June 2025): <b>${num(c.ta)}</b><br>All homeless people: <b>${num(c.total)}</b> · 1 in ${c.r} residents (${(100/c.r).toFixed(1)}%)`}</div>`}
@@ -666,60 +665,5 @@ function hbDraw(c){const h=HB[c.id];if(!h||!$('hbO'))return;const n=Math.max(0,M
  ['bArea','bCost','bPpl'].forEach(i=>$(i).addEventListener('input',draw));draw()}
 }
 </script>
-<style id="superr">
-:root,:root[data-theme=dark],:root[data-theme=light]{color-scheme:light;--bg:#fdfbf9;--ink:#171717;--cocoa:#2b1a07;--mute:#6b5a4c;--red:#ff6f1e;--acc:#b5470a;--slate:#2b1a07;--panel:#f7efe9;--rule:#e4d8cd;--line:#171717;--sh-card:rgba(0,0,0,.06) 0 2px 20px 0;--sh-btn:rgba(0,0,0,.25) 0 1px 2px 0}
-body{font:17px/1.55 Geist,system-ui,sans-serif;color:var(--ink);background:var(--bg)}
-h1,h2,h3,.brand{font-family:Fraunces,Georgia,serif;color:var(--cocoa);text-transform:lowercase;letter-spacing:0;font-variation-settings:"SOFT" 100,"WONK" 0}
-h2{font-size:clamp(34px,4.4vw,46px);font-weight:600;line-height:1.1}h3{font-size:24px;font-weight:600;line-height:1.25}
-.wrap{max-width:1200px}.band{border-top:0;padding:clamp(48px,6vw,96px) max(5vw,16px)}
-.band+.band{background:linear-gradient(var(--rule),var(--rule)) top center/min(1200px,90vw) 1px no-repeat}
-a{color:var(--cocoa);text-decoration-color:var(--red);text-underline-offset:3px;text-decoration-thickness:1.5px}
-.kicker{font:italic 400 20px/1.3 Fraunces,Georgia,serif;color:var(--acc);margin-bottom:8px;text-transform:lowercase}
-.kicker::before{content:"";display:inline-block;width:26px;height:12px;margin-right:8px;vertical-align:1px;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 26 12'%3E%3Cpath d='M1 7c5-5 9 4 14-1 3-3 6-3 9 0' fill='none' stroke='%23ff6f1e' stroke-width='2' stroke-linecap='round'/%3E%3C/svg%3E") no-repeat}
-.dek{color:var(--mute);font-size:19px}
-/* nav */
-.nav{background:color-mix(in srgb,var(--bg) 94%,transparent);border-bottom:1px solid var(--rule)}
-.brand{font-size:19px;font-weight:600}.links a[href="#top"]{display:none}.brand i{flex:none;width:16px;height:16px;border-radius:50%;background:var(--red);box-shadow:inset 0 0 0 1.5px var(--line)}
-.links a{font-size:14px;color:var(--ink);border-radius:20px;padding:7px 10px;border:0}.links{gap:2px}.links a:hover{background:var(--panel)}.links a.on{background:var(--panel);box-shadow:inset 0 0 0 1.5px var(--line)}
-.prog{background:var(--red);height:3px}
-.cbtn,.chip,.tabs button,.seg button,.tools button,.vt button,.ctl button,button.pill,#bArea{border:1.5px solid var(--line)!important;border-radius:20px!important;background:var(--bg)!important;color:var(--ink)!important;box-shadow:var(--sh-btn);font-weight:500}
-.cbtn:hover,.chip:hover,.tabs button:hover,.ctl button:hover{background:var(--panel)!important}
-.chip[aria-pressed=true],.ctl button[aria-pressed=true],.seg button[aria-pressed=true],.tabs button[aria-selected=true],.vt button[aria-pressed=true]{background:var(--cocoa)!important;color:var(--bg)!important;border-color:var(--cocoa)!important}
-.tabs{border-bottom:0;gap:8px}.tabs button{margin:0;padding:8px 18px;min-height:40px}
-input,select,#whoSel,.tools input,.bctl input,.bctl select{border:1.5px solid var(--line)!important;border-radius:8px!important;background:var(--bg)!important}
-.cpanel{border:1.5px solid var(--line);border-radius:12px;box-shadow:var(--sh-card)}.cpanel a{border-radius:8px;border-left:0}.cpanel a.on{background:var(--panel);box-shadow:inset 3px 0 0 var(--red)}
-.cpanel h6{color:var(--acc);font:italic 400 16px Fraunces,Georgia,serif;text-transform:lowercase;letter-spacing:0}
-/* hero */
-.hero h1.law{font:500 clamp(23px,2.6vw,34px)/1.35 Fraunces,Georgia,serif;text-transform:none;border-left:0;padding-left:0;color:var(--cocoa);max-width:38ch}
-.hero h1.law em{color:var(--cocoa);background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 120 8' preserveAspectRatio='none'%3E%3Cpath d='M2 5c20-4 38 2 58-1s40-2 58 1' fill='none' stroke='%23ff6f1e' stroke-width='3' stroke-linecap='round'/%3E%3C/svg%3E") bottom/100% 9px no-repeat;padding-bottom:4px}
-.hero h1.law .sec{font:500 13px/1 Geist,sans-serif;background:var(--bg);color:var(--ink);border:1.5px solid var(--line);border-radius:20px;padding:6px 11px}
-.who3 div,.find div,.night div,.nat article,.why div{border:1.5px solid var(--line);border-radius:12px;padding:22px 24px;background:var(--bg);box-shadow:var(--sh-card)}
-.who3 b,.find b{color:var(--cocoa)}.night div.hi,.nat article.hi{background:var(--panel)}
-.find{gap:16px;border-top:0}.why{gap:16px}
-.kpis,.who-k{border-top:0;gap:14px}.kpi,.who-k div,.mini div{border:0!important;margin:0!important;background:var(--panel);border-radius:12px;padding:20px 22px!important}
-.kpi b,.who-k b,.mini b,.night b,.nat .big,.ck b{font-family:Fraunces,Georgia,serif;font-weight:600;color:var(--cocoa)}
-.kpi i,.ks{color:var(--acc)}
-.mini{gap:12px;border-top:0}.mini div,.who-k div{min-height:0}
-/* explorer */
-.stage{background:var(--panel);border-radius:12px;border:1.5px solid var(--line)}
-.tile{box-shadow:inset 0 0 0 1.5px var(--bg);color:#fdfbf9}.tile.on{color:var(--ink)}.tile b{font-family:Fraunces,Georgia,serif;text-transform:lowercase}
-#card,.card{border:1.5px solid var(--line)!important;border-radius:12px;padding:24px!important;box-shadow:var(--sh-card);background:var(--bg)}
-.hb.hi i,.wr.hi .t i{background:var(--red)}.wr .t{background:var(--panel);border-radius:4px;overflow:hidden}.hb i{border-radius:0 6px 6px 0}
-/* tables */
-table th{color:var(--mute)}tbody tr:hover{background:var(--panel)}tfoot td{border-top:1.5px solid var(--line)}
-.arw{border:1.5px solid var(--line);border-radius:12px}.ar th{background:var(--panel)}.ar tr.me td{color:var(--acc)}.pos{color:var(--acc)}.neg{color:var(--cocoa)}
-.scroll{border:1.5px solid var(--line);border-radius:12px;padding:0 6px}
-/* city page */
-.ck div{border:0;border-radius:12px;background:var(--panel);padding:16px 18px}.ck div.hi{background:var(--bg);box-shadow:inset 0 0 0 1.5px var(--line),var(--sh-card)}
-.ck div.hi b::after{content:"";display:block;width:56px;height:6px;margin-top:4px;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 56 6'%3E%3Cpath d='M1 4c12-3 22 1 34-1s14-1 20 0' fill='none' stroke='%23ff6f1e' stroke-width='2.5' stroke-linecap='round'/%3E%3C/svg%3E") no-repeat}
-.hbx{border-top:0;border:1.5px solid var(--line);border-radius:12px;padding:28px 30px;box-shadow:var(--sh-card)}
-.back{font-weight:500}.cnav{border-top:1px solid var(--rule)}
-.sh{font:italic 400 19px Fraunces,Georgia,serif;color:var(--acc);text-transform:lowercase}
-/* footer */
-footer{background:var(--red);color:var(--ink);border-top:0;border-radius:56px 56px 0 0;padding:44px max(5vw,16px) 40px;margin-top:40px;font-size:15px}
-footer a{color:var(--ink);text-decoration-color:var(--ink)}footer *{color:var(--ink)!important}
-:focus-visible{outline:2px solid var(--red)!important;outline-offset:2px}
-@media(max-width:600px){h2{font-size:32px}.hbx{padding:20px 18px}footer{border-radius:32px 32px 0 0}}
-</style>
 </body>
 </html>
