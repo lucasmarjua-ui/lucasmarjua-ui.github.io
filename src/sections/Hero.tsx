@@ -1,74 +1,17 @@
-import { useEffect, useRef, useState } from 'react';
-import { PopIn, TypeText, useBuild, useSequence } from '../build';
+import { useEffect, useRef, type CSSProperties } from 'react';
+import { useIntroDone } from '../components/Intro';
 import { Icon } from '../components/Pixel';
-import RoamingDog from '../components/RoamingDog';
 import { CONTACTS, LINKS } from '../data';
-import { useSecrets } from '../secrets';
 
-const NAME = 'Lucas Martinez';
-const LINES = ['Junior software developer.', 'Web & mobile apps, built end to end.', 'One of them is on the App Store.', 'Based in Manchester, UK.'];
-const STEPS = 2 + LINES.length + 1; // name, lines, button, links
-const BLOCKS = 20;
-// Roughly how long the typing takes, used to run the percentage counter smoothly.
-const INTRO_MS = 4200;
-const SEEN_KEY = 'lm-intro-seen';
-
-function introSeen() {
-  try {
-    return sessionStorage.getItem(SEEN_KEY) === '1';
-  } catch {
-    return false;
-  }
-}
+const delay = (ms: number) => ({ '--d': `${ms}ms` }) as CSSProperties;
 
 export default function Hero() {
-  const [skipped, setSkipped] = useState(introSeen);
-  const [started, setStarted] = useState(false);
-  const { instant } = useBuild();
-  const { unlock } = useSecrets();
-  const seq = useSequence(STEPS, started, skipped);
-  const done = seq.done;
-  const [elapsed, setElapsed] = useState(0);
-  const progress = done ? 100 : Math.min(99, Math.max(Math.round((seq.step / STEPS) * 100), Math.round((elapsed / INTRO_MS) * 100)));
-
-  // A short "loading" beat before the builder starts typing.
-  useEffect(() => {
-    const t = window.setTimeout(() => setStarted(true), 500);
-    return () => window.clearTimeout(t);
-  }, []);
-
-  useEffect(() => {
-    if (!started || done) return;
-    const startedAt = performance.now();
-    const id = window.setInterval(() => setElapsed(performance.now() - startedAt), 80);
-    return () => window.clearInterval(id);
-  }, [started, done]);
-
-  useEffect(() => {
-    if (done) {
-      try {
-        sessionStorage.setItem(SEEN_KEY, '1');
-      } catch {
-        // Ignore: the intro just replays next time.
-      }
-      return;
-    }
-    const onKey = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') {
-        setSkipped(true);
-        unlock('skip');
-      }
-    };
-    window.addEventListener('keydown', onKey);
-    return () => window.removeEventListener('keydown', onKey);
-  }, [done, unlock]);
-
-  const filled = Math.round((progress / 100) * BLOCKS);
+  const on = useIntroDone() ? 'on' : '';
 
   // The name's voxel shadow falls away from the pointer, and the heading leans towards it.
   const title = useRef<HTMLHeadingElement>(null);
   useEffect(() => {
-    if (instant || !window.matchMedia('(hover: hover)').matches) return;
+    if (!window.matchMedia('(hover: hover)').matches || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
     const onMove = (e: PointerEvent) => {
       const el = title.current;
       if (!el) return;
@@ -76,98 +19,87 @@ export default function Hero() {
       const y = e.clientY / window.innerHeight - 0.5;
       el.style.setProperty('--sx', `${(-x * 2.4).toFixed(2)}px`);
       el.style.setProperty('--sy', `${(1 - y * 1.6).toFixed(2)}px`);
-      el.style.transform = `perspective(900px) rotateX(${(-y * 8).toFixed(2)}deg) rotateY(${(x * 10).toFixed(2)}deg)`;
+      el.style.transform = `perspective(900px) rotateX(${(-y * 6).toFixed(2)}deg) rotateY(${(x * 8).toFixed(2)}deg)`;
     };
     window.addEventListener('pointermove', onMove, { passive: true });
     return () => window.removeEventListener('pointermove', onMove);
-  }, [instant]);
+  }, []);
 
   return (
-    <section id="top" className="relative flex min-h-[90svh] flex-col justify-center overflow-hidden pb-8 pt-32">
-      <div className="pointer-events-none absolute inset-x-0 top-24 flex justify-center" aria-hidden="true">
-        <span
-          className={`px-3 py-1.5 text-[0.65rem] uppercase tracking-[0.12em] ${
-            done ? 'border border-line bg-well text-leaf' : 'bg-cream text-ink'
-          }`}
-        >
-          {done ? (
-            <span className="flex items-center gap-2">
-              <span className="cursor-blink inline-block h-2 w-2 bg-leaf" />
-              Open to junior roles
+    <section id="top" className="relative flex min-h-[100svh] flex-col justify-center pb-10 pt-28">
+      <div className="mx-auto grid w-full max-w-6xl items-center gap-10 px-4 sm:px-8 lg:grid-cols-[minmax(0,1.2fr)_minmax(0,0.8fr)]">
+        <div>
+          <p className={`fade-up ${on} inline-flex items-center gap-2 border border-line bg-well px-3 py-1.5 text-[0.65rem] uppercase tracking-[0.12em] text-leaf`}>
+            <span className="cursor-blink inline-block h-2 w-2 bg-leaf" aria-hidden="true" />
+            Open to junior developer roles
+          </p>
+
+          <p className={`fade-up ${on} copy mt-8 !text-lg !text-cream/70`} style={delay(150)}>
+            Hi, I'm
+          </p>
+          <h1
+            ref={title}
+            className="extrude mt-2 origin-left text-[clamp(2.8rem,9vw,6.5rem)] uppercase leading-[0.95] tracking-[0.06em] text-cream transition-transform duration-300 ease-out"
+          >
+            <span className={`rise ${on}`} style={delay(250)}>
+              <span>Lucas</span>
             </span>
-          ) : started ? (
-            `Building ${progress}%`
-          ) : (
-            'Loading…'
-          )}
+            <span className={`rise ${on}`} style={delay(380)}>
+              <span>Martinez</span>
+            </span>
+          </h1>
+
+          <p className={`fade-up ${on} mt-6 text-sm uppercase tracking-[0.12em] text-cream sm:text-base`} style={delay(550)}>
+            Junior software developer, Manchester UK
+          </p>
+          <p className={`fade-up ${on} copy mt-4 max-w-[46ch] sm:!text-lg`} style={delay(650)}>
+            I build web and mobile apps end to end, from the first sketch to the App Store. My latest, MasterCinema, is a
+            movie-trivia game for iPhone, live in English and Spanish.
+          </p>
+
+          <div className={`fade-up ${on} mt-9 flex flex-wrap gap-3`} style={delay(800)}>
+            <a href="#projects" className="btn btn-primary">
+              See projects <Icon name="arrowDown" />
+            </a>
+            <a href={LINKS.appStore} target="_blank" rel="noopener noreferrer" className="btn btn-ghost">
+              MasterCinema on the App Store <Icon name="arrowUpRight" />
+            </a>
+          </div>
+
+          <ul className={`fade-up ${on} mt-8 flex flex-wrap gap-6 text-[0.7rem] uppercase tracking-[0.12em] text-muted`} style={delay(900)}>
+            {CONTACTS.map((c) => (
+              <li key={c.label}>
+                <a
+                  href={c.href}
+                  {...(c.href.startsWith('http') ? { target: '_blank', rel: 'noopener noreferrer' } : {})}
+                  className="link-underline !border-line !pb-0.5 hover:!border-leaf"
+                >
+                  {c.label}
+                </a>
+              </li>
+            ))}
+          </ul>
+        </div>
+
+        <figure className="relative">
+          {/* Byte, in 3D, is drawn over this box by the canvas in VoxelDog. */}
+          <div id="byte-stage" aria-hidden="true" className="h-56 w-full sm:h-72 lg:h-[400px]" />
+          <figcaption className={`fade-up ${on} copy-sm mx-auto -mt-2 max-w-[30ch] text-center !text-muted`} style={delay(1100)}>
+            This is Byte. Scroll down and he'll show you around.
+          </figcaption>
+        </figure>
+      </div>
+
+      <a
+        href="#projects"
+        className={`fade-up ${on} absolute bottom-6 left-1/2 hidden -translate-x-1/2 flex-col items-center gap-2 text-[0.6rem] uppercase tracking-[0.14em] text-muted hover:text-cream sm:flex`}
+        style={delay(1300)}
+      >
+        Start the tour
+        <span className="animate-bounce">
+          <Icon name="arrowDown" />
         </span>
-      </div>
-
-      <div className="relative mx-auto w-full max-w-6xl px-4 sm:px-8">
-        <h1
-          ref={title}
-          className="extrude origin-left text-[clamp(2.4rem,8vw,6rem)] uppercase leading-none tracking-[0.08em] text-cream transition-transform duration-300 ease-out"
-        >
-          <TypeText text={NAME} cps={11} {...seq.props(0)} />
-        </h1>
-
-        <p className="copy mt-10 max-w-xl !text-lg !text-cream/90 sm:!text-xl">
-          {LINES.map((line, i) => (
-            <span key={line} className="block">
-              <TypeText text={line} cps={40} {...seq.props(1 + i)} />
-            </span>
-          ))}
-        </p>
-
-        <div className="mt-10 flex flex-wrap items-center gap-6">
-          <PopIn {...seq.props(1 + LINES.length)}>
-            <div className="flex flex-wrap gap-3">
-              <a href="#projects" className="btn btn-primary">
-                See projects <Icon name="arrowDown" />
-              </a>
-              <a href={LINKS.appStore} target="_blank" rel="noopener noreferrer" className="btn btn-ghost">
-                MasterCinema on the App Store <Icon name="arrowUpRight" />
-              </a>
-            </div>
-          </PopIn>
-          <PopIn {...seq.props(2 + LINES.length)}>
-            <ul className="flex flex-wrap gap-6 text-[0.7rem] uppercase tracking-[0.12em] text-muted">
-              {CONTACTS.map((c) => (
-                <li key={c.label}>
-                  <a
-                    href={c.href}
-                    {...(c.href.startsWith('http') ? { target: '_blank', rel: 'noopener noreferrer' } : {})}
-                    className="transition-colors hover:text-cream"
-                  >
-                    {c.label}
-                  </a>
-                </li>
-              ))}
-            </ul>
-          </PopIn>
-        </div>
-
-        <div className="mt-16 flex gap-1" aria-hidden="true">
-          {Array.from({ length: BLOCKS }, (_, i) => (
-            <span key={i} className={`h-1.5 flex-1 ${i < filled ? 'bg-cream/80' : 'bg-line/60'}`} />
-          ))}
-        </div>
-
-        <div className="relative mt-6 h-16" role="group" aria-label="Pixel dogs">
-          <RoamingDog top="0px" start={0.15} />
-          <RoamingDog top="12px" start={0.7} speed={0.7} />
-        </div>
-      </div>
-
-      {!done && !instant && (
-        <button
-          type="button"
-          onClick={() => setSkipped(true)}
-          className="absolute bottom-8 right-4 flex items-center gap-3 border-2 border-cream/70 px-4 py-2 text-[0.65rem] uppercase tracking-[0.12em] text-cream/80 hover:text-cream sm:right-8"
-        >
-          Skip intro <kbd className="border border-cream/70 px-1.5 py-0.5 text-[0.6rem]">Esc</kbd>
-        </button>
-      )}
+      </a>
     </section>
   );
 }

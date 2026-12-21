@@ -2,29 +2,25 @@ import { useEffect, useRef } from 'react';
 import * as THREE from 'three';
 import { DOG_FRAMES } from './Pixel';
 
-// Byte, the site's dachshund, as a 3D voxel model that assembles itself while the page scrolls.
-// At the top of the page its blocks float around the hero; by the contact section every block
-// has landed and the dog wags its tail. Rendered at half resolution so it stays pixel art.
+// Byte, the site's dachshund, as a 3D voxel model and the visitor's guide.
+// In the hero he stands on a block platform next to Lucas's introduction and looks at the pointer.
+// Once the hero scrolls away he hops into the corner (the #byte-guide anchor) and walks along
+// with the page: legs trot while you scroll, he turns round when you scroll back up, and wags
+// his tail when you stop. Rendered at half resolution so it stays pixel art.
 
 const COLORS: Record<string, string> = { o: '#e5804f', d: '#9a4f2c', k: '#141412', w: '#f3d9b8' };
-const PIXEL = 2; // CSS pixels per rendered pixel
+const PIXEL = 2; // CSS pixels per rendered pixel on the hero platform (the guide is drawn sharp)
+const MODEL_W = 19; // model footprint in world units, with margin, used to fit anchors
+const MODEL_H = 14;
 
-type Voxel = {
-  target: THREE.Vector3;
-  start: THREE.Vector3;
-  spin: THREE.Euler;
-  order: number;
-  phase: number;
-  tail: number; // 0 for body blocks, >0 for tail blocks (further from the body = larger)
-};
+type Voxel = { base: THREE.Vector3; leg: number; tail: number; head: boolean };
 
-function buildVoxels(): { voxels: Voxel[]; colors: THREE.Color[] } {
+function buildVoxels() {
   const rows = DOG_FRAMES[0];
   const height = rows.length;
   const width = Math.max(...rows.map((r) => r.length));
   const voxels: Voxel[] = [];
   const colors: THREE.Color[] = [];
-  const rand = mulberry32(7);
 
   for (let y = 0; y < height; y++) {
     for (let x = 0; x < width; x++) {
@@ -32,22 +28,16 @@ function buildVoxels(): { voxels: Voxel[]; colors: THREE.Color[] } {
       if (!COLORS[key]) continue;
       const isLeg = y >= height - 2;
       const isTail = x <= 2 && y >= 4 && y <= 6;
-      // Legs stand in two pairs (front and back of the body), the tail is one block thick.
       const depths = isLeg ? [-1, 1] : isTail ? [0] : [-1, 0, 1];
       for (const z of depths) {
-        // Eyes only show on the outside faces.
         const c = key === 'k' && !isLeg && z === 0 ? 'o' : key;
-        const angle = rand() * Math.PI * 2;
-        const radius = 9 + rand() * 14;
+        // Four legs: back/front pairs, left/right sides.
+        const leg = isLeg ? (x < width / 2 ? 0 : 2) + (z < 0 ? 0 : 1) : -1;
         voxels.push({
-          target: new THREE.Vector3(x - width / 2 + 0.5, height / 2 - y - 0.5, z),
-          // Scattered wide across the screen, more horizontally than vertically.
-          start: new THREE.Vector3(Math.cos(angle) * radius * 1.4, (rand() - 0.5) * 18, Math.sin(angle) * radius * 0.6 - 4),
-          spin: new THREE.Euler(rand() * 6, rand() * 6, rand() * 6),
-          // Built from the paws up, with a little jitter so rows don't land all at once.
-          order: Math.min(1, ((height - 1 - y) / (height - 1)) * 0.82 + rand() * 0.18),
-          phase: rand() * Math.PI * 2,
+          base: new THREE.Vector3(x - width / 2 + 0.5, height / 2 - y - 0.5, z),
+          leg,
           tail: isTail ? 3 - x : 0,
+          head: x >= 10 && y <= 4,
         });
         colors.push(new THREE.Color(COLORS[c]));
       }
@@ -56,26 +46,14 @@ function buildVoxels(): { voxels: Voxel[]; colors: THREE.Color[] } {
   return { voxels, colors };
 }
 
-function mulberry32(seed: number) {
-  let a = seed;
-  return () => {
-    a |= 0;
-    a = (a + 0x6d2b79f5) | 0;
-    let t = Math.imul(a ^ (a >>> 15), 1 | a);
-    t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
-    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
-  };
-}
-
 const clamp01 = (v: number) => Math.min(1, Math.max(0, v));
-const smooth = (a: number, b: number, v: number) => {
-  const t = clamp01((v - a) / (b - a));
+const smooth = (v: number) => {
+  const t = clamp01(v);
   return t * t * (3 - 2 * t);
 };
-const easeOutBack = (t: number) => {
-  const c = 1.4;
-  return 1 + (c + 1) * Math.pow(t - 1, 3) + c * Math.pow(t - 1, 2);
-};
+const easeOutBack = (t: number) => 1 + 2.4 * Math.pow(t - 1, 3) + 1.4 * Math.pow(t - 1, 2);
+// Trot: diagonal legs move together.
+const LEG_PHASE = [0, Math.PI, Math.PI, 0];
 
 export default function VoxelDog({ reduced }: { reduced: boolean }) {
   const canvasRef = useRef<HTMLCanvasElement>(null);
@@ -84,23 +62,29 @@ export default function VoxelDog({ reduced }: { reduced: boolean }) {
     const canvas = canvasRef.current;
     if (!canvas) return;
 
+    const ready = (state: string) => {
+      document.documentElement.dataset.byte = state;
+      window.dispatchEvent(new Event('lm:byte-ready'));
+    };
+
     let renderer: THREE.WebGLRenderer;
     try {
       renderer = new THREE.WebGLRenderer({ canvas, antialias: false, alpha: true, powerPreference: 'low-power' });
     } catch {
-      return; // No WebGL: the page works the same without Byte.
+      ready('none');
+      return; // No WebGL: the page works the same without the 3D dog.
     }
     renderer.setClearColor(0x000000, 0);
 
     const scene = new THREE.Scene();
-    const camera = new THREE.PerspectiveCamera(32, 1, 0.1, 200);
-    camera.position.set(0, 0, 42);
+    const camera = new THREE.PerspectiveCamera(30, 1, 0.1, 200);
+    camera.position.set(0, 0, 60);
 
     scene.add(new THREE.HemisphereLight(0xfff1e0, 0x1a1b18, 1.4));
     const key = new THREE.DirectionalLight(0xffe6cc, 2.2);
     key.position.set(-8, 14, 12);
     scene.add(key);
-    const rim = new THREE.DirectionalLight(0x4ade80, 2.6);
+    const rim = new THREE.DirectionalLight(0x4ade80, 2.4);
     rim.position.set(10, 4, -14);
     scene.add(rim);
 
@@ -112,46 +96,64 @@ export default function VoxelDog({ reduced }: { reduced: boolean }) {
     mesh.instanceMatrix.setUsage(THREE.DynamicDrawUsage);
 
     const dog = new THREE.Group();
-    dog.add(mesh);
+    const body = new THREE.Group(); // bobs and turns inside `dog`, which only moves and scales
+    body.add(mesh);
+    dog.add(body);
     scene.add(dog);
 
-    // Shadow blocks under the paws, lit as the dog lands.
-    const floor = new THREE.Mesh(
-      new THREE.PlaneGeometry(14, 3.4),
-      new THREE.MeshBasicMaterial({ color: 0x000000, transparent: true, opacity: 0 }),
-    );
-    floor.rotation.x = -Math.PI / 2;
-    floor.position.y = -5.6;
-    dog.add(floor);
-
+    // Hero platform: a slab of dark blocks under the paws, gone once Byte becomes the guide.
+    const slabCols = 16;
+    const slabRows = 6;
+    const slabMat = new THREE.MeshStandardMaterial({ roughness: 0.9, flatShading: true, transparent: true });
+    const slab = new THREE.InstancedMesh(geometry, slabMat, slabCols * slabRows);
     const tmp = new THREE.Object3D();
+    for (let i = 0; i < slabCols * slabRows; i++) {
+      const cx = i % slabCols;
+      const cz = Math.floor(i / slabCols);
+      tmp.position.set(cx - slabCols / 2 + 0.5, -6 - ((cx * 7 + cz * 3) % 5 === 0 ? 0.15 : 0), cz - slabRows / 2 + 0.5);
+      tmp.updateMatrix();
+      slab.setMatrixAt(i, tmp.matrix);
+      slab.setColorAt(i, new THREE.Color((cx + cz) % 2 ? '#3a3b35' : '#2e302b'));
+    }
+    dog.add(slab);
+
+    const shadow = new THREE.Mesh(
+      new THREE.PlaneGeometry(13, 3.2),
+      new THREE.MeshBasicMaterial({ color: 0x000000, transparent: true, opacity: 0.4 }),
+    );
+    shadow.rotation.x = -Math.PI / 2;
+    shadow.position.y = -5.46;
+    body.add(shadow);
+
     const pointer = { x: 0, y: 0, tx: 0, ty: 0 };
-    let progress = reduced ? 1 : 0;
-    let layout = { x: 0, y: 0, scale: 1, base: 0.5 };
     let halfW = 1;
     let halfH = 1;
-    let dock: HTMLElement | null = null;
 
+    let sharp = false;
     const resize = () => {
       const w = window.innerWidth;
       const h = window.innerHeight;
-      renderer.setPixelRatio(1 / PIXEL);
+      renderer.setPixelRatio(sharp ? Math.min(window.devicePixelRatio, 2) : 1 / PIXEL);
       renderer.setSize(w, h, false);
       camera.aspect = w / h;
       camera.updateProjectionMatrix();
-      // Visible half-width at the dog's depth, to park it in the right-hand third on wide screens.
       halfH = Math.tan((camera.fov * Math.PI) / 360) * camera.position.z;
       halfW = halfH * camera.aspect;
-      layout =
-        w >= 1024
-          ? { x: halfW * 0.5, y: -halfH * 0.1, scale: 0.82, base: 0.55 }
-          : { x: 0, y: -halfH * 0.42, scale: 0.75, base: 0.3 };
     };
 
-    const onScroll = () => {
-      if (reduced) return;
-      const max = document.documentElement.scrollHeight - window.innerHeight;
-      progress = max > 0 ? clamp01(window.scrollY / max) : 0;
+    /** World position and scale that fit the model inside an element's box. */
+    const fit = (el: Element | null) => {
+      if (!el) return null;
+      const r = el.getBoundingClientRect();
+      if (!r.width || !r.height) return null;
+      const w = window.innerWidth;
+      const h = window.innerHeight;
+      return {
+        x: ((r.left + r.width / 2) / w) * 2 * halfW - halfW,
+        y: halfH - ((r.top + r.height / 2) / h) * 2 * halfH,
+        s: Math.min(((r.height / h) * 2 * halfH) / MODEL_H, ((r.width / w) * 2 * halfW) / MODEL_W),
+        bottom: r.bottom,
+      };
     };
 
     const onPointer = (e: PointerEvent) => {
@@ -160,90 +162,121 @@ export default function VoxelDog({ reduced }: { reduced: boolean }) {
     };
 
     resize();
-    onScroll();
     window.addEventListener('resize', resize);
-    window.addEventListener('scroll', onScroll, { passive: true });
     if (!reduced) window.addEventListener('pointermove', onPointer, { passive: true });
 
     let raf = 0;
-    let shown = progress;
-    const clock = new THREE.Clock();
+    let last = performance.now();
+    let lastScroll = window.scrollY;
+    let speed = 0; // smoothed scroll speed, px per frame
+    let moving = 0;
+    let walk = 0;
+    let facing = 1; // 1 = walking down the page (to the right), -1 = back up
+    let turn = -0.45;
+    let guide = -1; // set on the first frame
+
+    // Byte pops onto his platform when the intro hands over.
+    let appearAt = document.documentElement.dataset.intro === 'done' ? 0 : Infinity;
 
     const frame = () => {
-      const t = clock.getElapsedTime();
-      // Ease towards the scroll position so fast flicks still look like building, not teleporting.
-      shown += (progress - shown) * 0.08;
-      pointer.x += (pointer.tx - pointer.x) * 0.05;
-      pointer.y += (pointer.ty - pointer.y) * 0.05;
+      const now = performance.now();
+      const dt = Math.min(0.05, (now - last) / 1000);
+      last = now;
+      const t = now / 1000;
 
-      // Once the contact section's dock scrolls into view, Byte flies into it and finishes building.
-      const dockEl = dock ?? (dock = document.getElementById('byte-dock'));
-      let end = 0;
-      let dockX = layout.x;
-      let dockY = layout.y;
-      let dockScale = layout.scale;
-      if (dockEl) {
-        const r = dockEl.getBoundingClientRect();
-        const h = window.innerHeight;
-        const cy = r.top + r.height * 0.45;
-        end = smooth(h * 1.05, h * 0.72, cy);
-        dockX = ((r.left + r.width / 2) / window.innerWidth) * 2 * halfW - halfW;
-        dockY = halfH - (cy / h) * 2 * halfH;
-        // Fit the model (about 16 x 13 units with its shadow) inside the dock.
-        dockScale = Math.min(((r.height / h) * 2 * halfH) / 13, ((r.width / window.innerWidth) * 2 * halfW) / 19);
+      pointer.x += (pointer.tx - pointer.x) * 0.06;
+      pointer.y += (pointer.ty - pointer.y) * 0.06;
+
+      const sy = window.scrollY;
+      const delta = sy - lastScroll;
+      lastScroll = sy;
+      speed += (delta - speed) * 0.2;
+      moving += ((reduced ? 0 : clamp01(Math.abs(speed) / 6)) - moving) * 0.15;
+      if (Math.abs(speed) > 0.6) facing = speed > 0 ? 1 : -1;
+      walk += dt * (5 + 9 * moving);
+
+      const stage = fit(document.getElementById('byte-stage'));
+      const corner = fit(document.getElementById('byte-guide'));
+      const h = window.innerHeight;
+
+      // 0 while the hero platform is in view, 1 once it has scrolled away.
+      const target = stage ? smooth((h * 0.55 - stage.bottom) / (h * 0.4)) : 1;
+      guide = reduced || guide < 0 ? target : guide + (target - guide) * 0.12;
+      // Chunky pixels suit him big in the hero; small in the corner he needs every pixel.
+      if (guide > 0.6 !== sharp) {
+        sharp = guide > 0.6;
+        resize();
       }
 
-      const build = Math.max(smooth(0.04, 0.85, shown), end); // how much of the dog is assembled
-      const done = smooth(0.92, 1, build);
+      const a = stage ?? corner;
+      const b = corner ?? stage;
+      if (!a || !b) {
+        canvas.style.opacity = '0';
+        if (!reduced) raf = requestAnimationFrame(frame);
+        return;
+      }
+      canvas.style.opacity = '1';
 
+      const appear = appearAt === Infinity ? 0 : reduced ? 1 : clamp01((now - appearAt) / 650);
+      const pop = appear >= 1 ? 1 : easeOutBack(appear);
+      // A hop on the way between the platform and the corner.
+      const hop = Math.sin(guide * Math.PI) * 5;
+      const scale = a.s + (b.s - a.s) * guide;
+
+      dog.position.set(a.x + (b.x - a.x) * guide, a.y + (b.y - a.y) * guide + hop * scale, 0);
+      dog.scale.setScalar(Math.max(0.0001, scale * pop));
+
+      // In the hero he looks at the pointer; as the guide he faces the way you scroll.
+      const heroTurn = -0.45 + pointer.x * 0.5;
+      const guideTurn = facing > 0 ? -0.35 : Math.PI + 0.35;
+      const want = heroTurn + (guideTurn - heroTurn) * guide;
+      turn += (want - turn) * (reduced ? 1 : 0.1);
+      body.rotation.set(0.1 + pointer.y * 0.12 * (1 - guide), turn, 0);
+      body.position.y = Math.abs(Math.sin(walk)) * 0.35 * moving;
+
+      slabMat.opacity = 1 - smooth(guide * 2.5);
+      slab.visible = slabMat.opacity > 0.01;
+      slab.position.y = -guide * 4;
+
+      const wag = (1 - moving) * (0.7 + 0.3 * Math.sin(t * 0.7));
       for (let i = 0; i < voxels.length; i++) {
         const v = voxels[i];
-        const local = clamp01((build - v.order * 0.78) / 0.22);
-        const e = local >= 1 ? 1 : easeOutBack(local);
-        const float = 1 - local;
-        tmp.position.set(
-          v.start.x + (v.target.x - v.start.x) * e + Math.sin(t * 0.6 + v.phase) * 0.8 * float,
-          v.start.y + (v.target.y - v.start.y) * e + Math.cos(t * 0.5 + v.phase) * 0.8 * float,
-          v.start.z + (v.target.z - v.start.z) * e,
-        );
-        if (v.tail) tmp.position.z += Math.sin(t * 11) * 0.28 * v.tail * done;
-        tmp.rotation.set(v.spin.x * float + t * 0.3 * float, v.spin.y * float + t * 0.2 * float, v.spin.z * float);
-        const s = 0.35 + 0.65 * e;
-        tmp.scale.setScalar(s);
+        tmp.position.copy(v.base);
+        if (!reduced) {
+          if (v.leg >= 0) {
+            const p = walk * 2 + LEG_PHASE[v.leg];
+            tmp.position.x += Math.sin(p) * 0.45 * moving;
+            tmp.position.y += Math.max(0, Math.cos(p)) * 0.5 * moving;
+          }
+          if (v.tail) tmp.position.z += Math.sin(t * 12) * 0.3 * v.tail * wag;
+          if (v.head) tmp.position.y += Math.sin(walk * 2 + 0.6) * 0.12 * moving;
+        }
         tmp.updateMatrix();
         mesh.setMatrixAt(i, tmp.matrix);
       }
       mesh.instanceMatrix.needsUpdate = true;
 
-      // Turntable while building, settling into a three-quarter view once complete.
-      // Ends nearly side-on in the dock, so the dachshund shows off its length.
-      const turn = (-0.55 + (1 - build) * 2.4) * (1 - end) + -0.32 * end;
-      dog.rotation.set(0.12 + pointer.y * 0.12, turn + pointer.x * 0.35, 0);
-      dog.position.set(
-        layout.x + (dockX - layout.x) * end,
-        layout.y + (dockY - layout.y) * end + Math.sin(t * 2.2) * 0.18 * done,
-        0,
-      );
-      dog.scale.setScalar(layout.scale + (dockScale - layout.scale) * end);
-      (floor.material as THREE.MeshBasicMaterial).opacity = 0.35 * done;
-
-      canvas.style.opacity = String(layout.base + (1 - layout.base) * Math.max(end, 1 - smooth(0, 0.06, shown)));
-
       renderer.render(scene, camera);
       if (!reduced) raf = requestAnimationFrame(frame);
     };
 
+    const onIntro = () => {
+      appearAt = performance.now();
+      if (reduced) frame();
+    };
+    window.addEventListener('lm:intro-done', onIntro);
+
     const onVisibility = () => {
       cancelAnimationFrame(raf);
       if (document.visibilityState === 'visible' && !reduced) {
-        clock.getDelta();
+        last = performance.now();
         raf = requestAnimationFrame(frame);
       }
     };
     document.addEventListener('visibilitychange', onVisibility);
 
     if (reduced) {
-      // No animation: draw the finished dog once, and again only when it needs to move.
+      // No animation: draw Byte still, and again only when he has to move.
       frame();
       window.addEventListener('resize', frame);
       window.addEventListener('scroll', frame, { passive: true });
@@ -251,16 +284,19 @@ export default function VoxelDog({ reduced }: { reduced: boolean }) {
       raf = requestAnimationFrame(frame);
     }
 
+    ready('ready');
+
     return () => {
       cancelAnimationFrame(raf);
       window.removeEventListener('resize', resize);
       window.removeEventListener('resize', frame);
-      window.removeEventListener('scroll', onScroll);
       window.removeEventListener('scroll', frame);
       window.removeEventListener('pointermove', onPointer);
+      window.removeEventListener('lm:intro-done', onIntro);
       document.removeEventListener('visibilitychange', onVisibility);
       geometry.dispose();
       material.dispose();
+      slabMat.dispose();
       renderer.dispose();
     };
   }, [reduced]);
@@ -269,7 +305,7 @@ export default function VoxelDog({ reduced }: { reduced: boolean }) {
     <canvas
       ref={canvasRef}
       aria-hidden="true"
-      className="pointer-events-none fixed inset-0 -z-0 h-screen w-screen"
+      className="pointer-events-none fixed inset-0 z-[25] h-screen w-screen"
       style={{ imageRendering: 'pixelated', opacity: 0 }}
     />
   );

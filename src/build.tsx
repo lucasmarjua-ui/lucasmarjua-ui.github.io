@@ -14,7 +14,7 @@ import { createPortal } from 'react-dom';
 import { DOG_FRAMES, PixelArt } from './components/Pixel';
 
 // "Build" animations: sections assemble themselves when they scroll into view.
-// A builder dog flies to whatever is being built and leaves a trail of green pixels.
+// Whatever is being built leaves a short trail of green pixels (the builder itself is invisible).
 
 export type Phase = 'idle' | 'active' | 'done';
 
@@ -74,7 +74,6 @@ function Builder({ handle }: { handle: RefObject<BuilderHandle> }) {
         if (Math.abs(x - s.x) > 2) s.facing = x > s.x ? 1 : -1;
         s.x = x;
         s.y = y;
-        dog.style.opacity = '1';
         dog.style.transform = `translate(${x}px, ${y}px)`;
         (dog.firstElementChild as HTMLElement).style.transform = s.facing < 0 ? 'scaleX(-1)' : '';
 
@@ -201,8 +200,10 @@ export function TypeText({
   useEffect(() => {
     if (phase !== 'active') return;
     let i = 0;
+    // Long texts type several letters per tick, so nothing takes much more than a second.
+    const stepBy = Math.max(1, Math.ceil(chars.length / 45));
     const id = window.setInterval(() => {
-      i += 1;
+      i = Math.min(chars.length, i + stepBy);
       setN(i);
       setGlyph(GLITCH[Math.floor(Math.random() * GLITCH.length)]);
       const span = holder.current?.children[Math.min(i, chars.length - 1)] as HTMLElement | undefined;
@@ -214,7 +215,7 @@ export function TypeText({
         window.clearInterval(id);
         onDoneRef.current?.();
       }
-    }, 1000 / cps);
+    }, 1000 / (cps * 1.6));
     return () => window.clearInterval(id);
   }, [phase, chars, cps, point, onDoneRef]);
 
@@ -273,7 +274,7 @@ export function BuildFrame({
       const r = el.getBoundingClientRect();
       point(r.left + r.width / 2, r.top);
     }
-    const t = window.setTimeout(() => onDoneRef.current?.(), 650);
+    const t = window.setTimeout(() => onDoneRef.current?.(), 380);
     return () => window.clearTimeout(t);
   }, [phase, point, onDoneRef]);
 
@@ -296,7 +297,7 @@ export function PixelCover({
   onDone,
   cols = 12,
   rows = 8,
-  duration = 700,
+  duration = 450,
   className = '',
   children,
 }: {

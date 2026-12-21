@@ -1,5 +1,7 @@
 import { lazy, Suspense, useState } from 'react';
 import { BuildProvider } from './build';
+import Guide from './components/Guide';
+import Intro from './components/Intro';
 import Toast from './components/Toast';
 import { SecretsProvider } from './secrets';
 import About from './sections/About';
@@ -32,6 +34,7 @@ export default function App() {
         <Suspense fallback={null}>
           <VoxelDog reduced={reduced} />
         </Suspense>
+        <Intro />
         <Header />
         <main className="relative z-[1] overflow-x-clip">
           <Hero />
@@ -45,6 +48,7 @@ export default function App() {
         <div className="relative z-[1]">
           <Footer />
         </div>
+        <Guide />
         <Toast />
       </BuildProvider>
     </SecretsProvider>
