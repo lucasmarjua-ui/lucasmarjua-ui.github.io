@@ -73,8 +73,29 @@ svg.pixelated {
   }
 
   .section-title {
-    @apply text-2xl uppercase tracking-[0.1em] text-cream sm:text-3xl;
-    text-shadow: 3px 3px 0 #2e302b;
+    @apply text-2xl uppercase tracking-[0.1em] text-cream sm:text-4xl;
+    /* Stepped shadow layers read as voxel depth. */
+    text-shadow:
+      1px 1px 0 #3a3b35,
+      2px 2px 0 #34362f,
+      3px 3px 0 #2e302b,
+      4px 4px 0 #262722,
+      5px 5px 0 #1f201c;
+  }
+
+  /* Readable running text: the pixel face stays for headings, labels and buttons. */
+  .copy {
+    @apply font-body normal-case tracking-normal text-cream/80;
+    font-size: 1rem;
+    line-height: 1.7;
+    -webkit-font-smoothing: antialiased;
+    text-wrap: pretty;
+  }
+
+  .copy-sm {
+    @apply copy;
+    font-size: 0.92rem;
+    line-height: 1.65;
   }
 
   .label {
@@ -175,4 +196,58 @@ svg.pixelated {
     opacity: 0;
     transform: translateY(6px);
   }
+}
+
+/* Voxel extrusion for the hero name; the light direction follows the pointer (see Hero). */
+.extrude {
+  --sx: 1px;
+  --sy: 1px;
+  text-shadow:
+    calc(var(--sx) * 1) calc(var(--sy) * 1) 0 #3f413a,
+    calc(var(--sx) * 2) calc(var(--sy) * 2) 0 #383a33,
+    calc(var(--sx) * 3) calc(var(--sy) * 3) 0 #32342d,
+    calc(var(--sx) * 4) calc(var(--sy) * 4) 0 #2c2e28,
+    calc(var(--sx) * 5) calc(var(--sy) * 5) 0 #262722,
+    calc(var(--sx) * 6) calc(var(--sy) * 6) 0 #20211d,
+    calc(var(--sx) * 7) calc(var(--sy) * 7) 0 #1a1b18,
+    calc(var(--sx) * 12) calc(var(--sy) * 14) 18px rgba(0, 0, 0, 0.5);
+}
+
+/* 3D tilt for project cards (see components/Tilt.tsx). */
+.tilt {
+  --rx: 0deg;
+  --ry: 0deg;
+  --gx: 50%;
+  --gy: 50%;
+  position: relative;
+  transform: perspective(1100px) rotateX(var(--rx)) rotateY(var(--ry));
+  transform-style: preserve-3d;
+  transition: transform 450ms cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+
+.tilt[data-tilting] {
+  transition: transform 80ms linear;
+}
+
+.tilt::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: radial-gradient(circle at var(--gx) var(--gy), rgba(236, 235, 227, 0.08), transparent 45%);
+  opacity: 0;
+  transition: opacity 300ms;
+}
+
+.tilt[data-tilting]::after {
+  opacity: 1;
+}
+
+/* Lifts the inner layers off the card face while it tilts. */
+.tilt .lift {
+  transform: translateZ(28px);
+}
+
+.tilt > * {
+  transform-style: preserve-3d;
 }

@@ -22,7 +22,7 @@ function Entry({ entry, first }: { entry: (typeof LOG)[number]; first: boolean }
           {seq.at(2) === 'done' && <Icon name="arrowUpRight" />}
         </a>
       </h3>
-      <p className="mt-3 max-w-2xl text-[0.7rem] uppercase leading-loose tracking-[0.06em] text-cream/75">
+      <p className="copy-sm mt-3 max-w-2xl">
         <TypeText text={entry.body} cps={120} {...seq.props(3)} />
       </p>
     </li>

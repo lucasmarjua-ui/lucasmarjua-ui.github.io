@@ -240,11 +240,17 @@ export default function Contact() {
         Contact
       </SectionTitle>
       <div ref={ref} className="grid gap-12 md:grid-cols-2">
-        <ul>
-          {CONTACTS.map((c, i) => (
-            <ContactRow key={c.label} c={c} {...seq.props(i)} />
-          ))}
-        </ul>
+        <div className="flex flex-col">
+          <ul>
+            {CONTACTS.map((c, i) => (
+              <ContactRow key={c.label} c={c} {...seq.props(i)} />
+            ))}
+          </ul>
+          {/* Byte, the 3D voxel dog that builds itself while you scroll, lands here. */}
+          <div id="byte-dock" aria-hidden="true" className="relative mt-6 min-h-56 flex-1 sm:min-h-72">
+            <p className="label absolute inset-x-0 bottom-0 text-center">Byte, built as you scrolled</p>
+          </div>
+        </div>
         <Terminal frame={seq.props(n)} welcome={WELCOME.map((_, i) => seq.props(n + 1 + i))} />
       </div>
     </section>

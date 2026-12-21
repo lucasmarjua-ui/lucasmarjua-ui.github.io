@@ -2,6 +2,7 @@ import { useRef, useState } from 'react';
 import { BuildFrame, PixelCover, PopIn, TypeText, useDelayed, useInView, useSequence } from '../build';
 import { Icon } from '../components/Pixel';
 import SectionTitle from '../components/SectionTitle';
+import Tilt from '../components/Tilt';
 import { PROJECTS, type Project } from '../data';
 
 function ProjectCard({ project, index }: { project: Project; index: number }) {
@@ -14,13 +15,14 @@ function ProjectCard({ project, index }: { project: Project; index: number }) {
 
   return (
     <article ref={ref} className={`h-full ${project.featured ? 'md:col-span-2' : ''}`}>
+      <Tilt max={project.featured ? 3 : 6} className="h-full">
       <BuildFrame
         {...seq.props(0)}
         className={`panel flex h-full flex-col p-3 sm:p-4 ${project.featured ? 'lg:flex-row lg:items-stretch lg:gap-4' : ''}`}
       >
         <PixelCover
           {...seq.props(1)}
-          className={`aspect-[16/10] overflow-hidden border border-line bg-well ${project.featured ? 'lg:w-[56%] lg:shrink-0 lg:self-start' : ''}`}
+          className={`lift aspect-[16/10] overflow-hidden border border-line bg-well ${project.featured ? 'lg:w-[56%] lg:shrink-0 lg:self-start' : ''}`}
         >
           <img
             src={current.src}
@@ -52,7 +54,7 @@ function ProjectCard({ project, index }: { project: Project; index: number }) {
           <h3 className="text-lg uppercase tracking-[0.12em]">
             <TypeText text={project.name} cps={18} {...seq.props(2)} />
           </h3>
-          <p className="mt-4 text-xs uppercase leading-loose tracking-[0.06em] text-cream/80">
+          <p className="copy-sm mt-4 max-w-[62ch]">
             <TypeText text={project.tagline} cps={90} {...seq.props(3)} />
           </p>
           <p className="mt-4 text-xs uppercase tracking-[0.08em] text-leaf">
@@ -85,6 +87,7 @@ function ProjectCard({ project, index }: { project: Project; index: number }) {
           </PopIn>
         </div>
       </BuildFrame>
+      </Tilt>
     </article>
   );
 }

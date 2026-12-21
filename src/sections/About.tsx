@@ -119,13 +119,13 @@ export default function About() {
             <p className="label">
               <TypeText text="Special move" cps={30} {...seq.props(S.moveLabel)} />
             </p>
-            <p className="mt-3 text-xs uppercase leading-loose tracking-[0.08em]">
+            <p className="copy mt-3 !text-cream">
               <TypeText text="Give me a feature and I'll ship it end to end: code, tests, CI and deploy." cps={60} {...seq.props(S.move)} />
             </p>
           </div>
         </BuildFrame>
 
-        <div className="mt-12 grid gap-8 text-xs uppercase leading-loose tracking-[0.06em] text-cream/80 md:grid-cols-2">
+        <div className="copy mt-12 grid gap-8 md:grid-cols-2">
           {BIO.map((para, i) => (
             <p key={i}>
               <TypeText text={para} cps={160} {...seq.props(S.bio + i)} />

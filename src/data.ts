@@ -115,7 +115,7 @@ export const PROJECTS: Project[] = [
 ];
 
 export const INVENTORY = [
-  { item: 'OneDay', value: '4 events in history' },
+  { item: 'OneDay', value: '5 events in history' },
   { item: 'RetroGames', value: '6 games' },
   { item: 'MasterCinema', value: 'On the App Store' },
   { item: 'PawMatch', value: 'Flutter app' },

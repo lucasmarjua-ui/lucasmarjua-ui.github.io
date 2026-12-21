@@ -7,12 +7,12 @@ export default function SectionTitle({ id, children, sub }: { id: string; childr
   const seq = useSequence(sub ? 2 : 1, inView);
 
   return (
-    <div ref={ref} className="mb-10">
+    <div ref={ref} className="mb-12">
       <h2 id={id} className="section-title">
         <TypeText text={children} cps={22} {...seq.props(0)} />
       </h2>
       {sub && (
-        <p className="mt-4 max-w-2xl text-xs uppercase leading-relaxed tracking-[0.08em] text-muted">
+        <p className="copy mt-5 max-w-2xl !text-muted">
           <TypeText text={sub} cps={70} {...seq.props(1)} />
         </p>
       )}

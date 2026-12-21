@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { PopIn, TypeText, useBuild, useSequence } from '../build';
 import { Icon } from '../components/Pixel';
 import RoamingDog from '../components/RoamingDog';
@@ -65,6 +65,23 @@ export default function Hero() {
 
   const filled = Math.round((progress / 100) * BLOCKS);
 
+  // The name's voxel shadow falls away from the pointer, and the heading leans towards it.
+  const title = useRef<HTMLHeadingElement>(null);
+  useEffect(() => {
+    if (instant || !window.matchMedia('(hover: hover)').matches) return;
+    const onMove = (e: PointerEvent) => {
+      const el = title.current;
+      if (!el) return;
+      const x = e.clientX / window.innerWidth - 0.5;
+      const y = e.clientY / window.innerHeight - 0.5;
+      el.style.setProperty('--sx', `${(-x * 2.4).toFixed(2)}px`);
+      el.style.setProperty('--sy', `${(1 - y * 1.6).toFixed(2)}px`);
+      el.style.transform = `perspective(900px) rotateX(${(-y * 8).toFixed(2)}deg) rotateY(${(x * 10).toFixed(2)}deg)`;
+    };
+    window.addEventListener('pointermove', onMove, { passive: true });
+    return () => window.removeEventListener('pointermove', onMove);
+  }, [instant]);
+
   return (
     <section id="top" className="relative flex min-h-[90svh] flex-col justify-center overflow-hidden pb-8 pt-32">
       <div className="pointer-events-none absolute inset-x-0 top-24 flex justify-center" aria-hidden="true">
@@ -88,13 +105,13 @@ export default function Hero() {
 
       <div className="relative mx-auto w-full max-w-6xl px-4 sm:px-8">
         <h1
-          className="text-[clamp(2.4rem,8vw,5.5rem)] uppercase leading-none tracking-[0.08em] text-cream"
-          style={{ textShadow: '6px 6px 0 #2e302b' }}
+          ref={title}
+          className="extrude origin-left text-[clamp(2.4rem,8vw,6rem)] uppercase leading-none tracking-[0.08em] text-cream transition-transform duration-300 ease-out"
         >
           <TypeText text={NAME} cps={11} {...seq.props(0)} />
         </h1>
 
-        <p className="mt-8 max-w-2xl text-sm uppercase leading-loose tracking-[0.12em] text-cream/90 sm:text-base">
+        <p className="copy mt-10 max-w-xl !text-lg !text-cream/90 sm:!text-xl">
           {LINES.map((line, i) => (
             <span key={line} className="block">
               <TypeText text={line} cps={40} {...seq.props(1 + i)} />

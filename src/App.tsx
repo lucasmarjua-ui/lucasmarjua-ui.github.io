@@ -1,3 +1,4 @@
+import { lazy, Suspense, useState } from 'react';
 import { BuildProvider } from './build';
 import Toast from './components/Toast';
 import { SecretsProvider } from './secrets';
@@ -11,7 +12,14 @@ import Log from './sections/Log';
 import Projects from './sections/Projects';
 import Skills from './sections/Skills';
 
+// three.js only loads after the page itself, so the first paint stays fast.
+const VoxelDog = lazy(() => import('./components/VoxelDog'));
+
+const reducedMotion = () => window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
 export default function App() {
+  const [reduced] = useState(reducedMotion);
+
   return (
     <SecretsProvider>
       <BuildProvider>
@@ -21,8 +29,11 @@ export default function App() {
         >
           Skip to content
         </a>
+        <Suspense fallback={null}>
+          <VoxelDog reduced={reduced} />
+        </Suspense>
         <Header />
-        <main className="overflow-x-clip">
+        <main className="relative z-[1] overflow-x-clip">
           <Hero />
           <Projects />
           <About />
@@ -31,7 +42,9 @@ export default function App() {
           <Log />
           <Contact />
         </main>
-        <Footer />
+        <div className="relative z-[1]">
+          <Footer />
+        </div>
         <Toast />
       </BuildProvider>
     </SecretsProvider>

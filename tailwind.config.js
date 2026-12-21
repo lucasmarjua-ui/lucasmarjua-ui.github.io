@@ -5,6 +5,7 @@ export default {
     extend: {
       fontFamily: {
         pixel: ['Silkscreen', 'ui-monospace', 'monospace'],
+        body: ['"Atkinson Hyperlegible"', 'system-ui', 'sans-serif'],
       },
       colors: {
         ink: '#0c0c0b',

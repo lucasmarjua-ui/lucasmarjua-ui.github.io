@@ -16,7 +16,7 @@ function SkillCard({ skill, index }: { skill: (typeof SKILLS)[number]; index: nu
         <h3 className="mt-3 text-sm uppercase tracking-[0.12em]">
           <TypeText text={skill.name} cps={30} {...seq.props(2)} />
         </h3>
-        <p className="mt-4 flex-1 text-[0.7rem] uppercase leading-loose tracking-[0.05em] text-cream/75">
+        <p className="copy-sm mt-4 flex-1">
           <TypeText text={skill.description} cps={110} {...seq.props(3)} />
         </p>
         <PopIn {...seq.props(4)}>
