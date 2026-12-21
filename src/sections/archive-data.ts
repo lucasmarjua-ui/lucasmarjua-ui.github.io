@@ -1,8 +1,12 @@
 import { GITHUB_USER, PROJECTS, type Project } from '../data';
+import artMastercinema from '../assets/covers/mastercinema.webp';
+import artOneday from '../assets/covers/oneday.webp';
+import artPawmatch from '../assets/covers/pawmatch.webp';
+import artPortfolio from '../assets/covers/portfolio.webp';
+import artRetrogames from '../assets/covers/retrogames.webp';
 
-// The projects as VHS tapes on the archive shelf (see Archive.tsx). Every tape is dressed like a
-// cloth-bound book: a dark cloth, foil type and an engraved emblem drawn for that project (see
-// Emblem.tsx), so the shelf sits in the portfolio's dark palette with one consistent look.
+// The projects as VHS tapes on the archive shelf (see Archive.tsx). Every tape wears a minimalist
+// book cover: one lit object in a dark room, painted with canvas 2D by scripts/covers.html.
 
 export type Tape = {
   id: string;
@@ -21,6 +25,8 @@ export type Tape = {
   day: number;
   /** Book colours: the cloth, the foil for type and line work, and one accent ink. */
   colors: { cloth: string; foil: string; accent: string };
+  /** Cover painting (948 × 1680). */
+  art: string;
   project: Project;
 };
 
@@ -57,6 +63,7 @@ export const TAPES: Tape[] = [
     month: 'AUG 2026',
     day: 228,
     colors: { cloth: '#1d3b33', foil: '#ead29a', accent: '#d9773f' },
+    art: artPawmatch,
     project: byId('pawmatch'),
   },
   {
@@ -69,6 +76,7 @@ export const TAPES: Tape[] = [
     month: 'SEP 2026',
     day: 250,
     colors: { cloth: '#2c1f42', foil: '#f0d468', accent: '#d9457a' },
+    art: artRetrogames,
     project: byId('retrogames'),
   },
   {
@@ -81,6 +89,7 @@ export const TAPES: Tape[] = [
     month: 'SEP 2026',
     day: 263,
     colors: { cloth: '#1a2650', foil: '#e8bd8a', accent: '#c95a36' },
+    art: artOneday,
     project: byId('oneday'),
   },
   {
@@ -93,6 +102,7 @@ export const TAPES: Tape[] = [
     month: 'OCT 2026',
     day: 285,
     colors: { cloth: '#1f241d', foil: '#ecebe3', accent: '#4ade80' },
+    art: artPortfolio,
     project: PORTFOLIO,
   },
   {
@@ -105,6 +115,7 @@ export const TAPES: Tape[] = [
     month: 'NOV 2026',
     day: 320,
     colors: { cloth: '#5b151b', foil: '#efd7a6', accent: '#d9a441' },
+    art: artMastercinema,
     project: byId('mastercinema'),
   },
 ];

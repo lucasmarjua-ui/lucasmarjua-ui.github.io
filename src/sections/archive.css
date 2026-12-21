@@ -231,17 +231,19 @@
     url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.7' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 .28 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
 }
 
-/* Foil frame round the cover. */
+/* Darken the top of the painting so the title reads. */
 .ar-cv-in::after {
   content: '';
   position: absolute;
-  inset: 0.55em;
-  z-index: 2;
+  inset: 0;
+  z-index: 0;
   pointer-events: none;
-  border: 1px solid var(--foil);
-  outline: 1px solid var(--foil);
-  outline-offset: -0.4em;
-  opacity: 0.55;
+  background: linear-gradient(180deg, rgba(0, 0, 0, 0.45), transparent 38%, transparent 82%, rgba(0, 0, 0, 0.35));
+}
+
+.ar-cv-in > * {
+  position: relative;
+  z-index: 1;
 }
 
 .ar-sp-in {
@@ -250,18 +252,12 @@
   gap: 0.55em;
 }
 
-.ar-band {
-  flex: none;
-  width: 100%;
-  height: 0.55em;
-  border-block: 1px solid var(--foil);
-  opacity: 0.7;
-}
-
 .ar-sp-art {
-  width: 88%;
-  aspect-ratio: 1;
+  width: 100%;
+  aspect-ratio: 3 / 4;
   flex: none;
+  background: center 74% / 260% auto no-repeat;
+  box-shadow: inset 0 0 0 1px rgba(0, 0, 0, 0.4);
 }
 
 .ar-sp-title {
@@ -298,8 +294,9 @@
 
 .ar-cv-in {
   align-items: center;
-  padding: 1.7em 1.6em 1.5em;
-  gap: 0.6em;
+  padding: 2.1em 1.6em 1.3em;
+  gap: 0.75em;
+  background: var(--cloth) center bottom / cover no-repeat;
 }
 
 .ar-cv-top {
@@ -314,39 +311,11 @@
 .ar-cv-title {
   display: grid;
   font-family: 'Instrument Serif', Georgia, serif;
-  font-size: 4em;
+  font-size: 3.1em;
   line-height: 0.86;
   letter-spacing: 0.01em;
   text-align: center;
   text-transform: uppercase;
-}
-
-/* Rule with a diamond under the title. */
-.ar-orn {
-  position: relative;
-  flex: none;
-  width: 46%;
-  height: 0.7em;
-  background: linear-gradient(var(--foil), var(--foil)) center / 100% 1px no-repeat;
-  opacity: 0.8;
-}
-
-.ar-orn::after {
-  content: '';
-  position: absolute;
-  left: 50%;
-  top: 50%;
-  width: 0.5em;
-  height: 0.5em;
-  background: var(--foil);
-  box-shadow: 0 0 0 0.25em var(--cloth);
-  transform: translate(-50%, -50%) rotate(45deg);
-}
-
-.ar-cv-art {
-  flex: 1;
-  min-height: 0;
-  width: 100%;
 }
 
 .ar-cv-blurb {
@@ -360,6 +329,7 @@
 
 .ar-cv-foot {
   display: flex;
+  margin-top: auto;
   align-self: stretch;
   align-items: center;
   justify-content: space-between;
@@ -371,37 +341,6 @@
 
 .ar-cv-foot .ar-vhs {
   font-size: 1em;
-}
-
-/* Emblem inks (see Emblem.tsx). */
-.ar .ar-l,
-.ar-detail .ar-l {
-  fill: none;
-  stroke: var(--foil);
-  stroke-width: 3;
-  stroke-linecap: round;
-  stroke-linejoin: round;
-}
-
-.ar .ar-thin,
-.ar-detail .ar-thin {
-  stroke-width: 1.2;
-  opacity: 0.7;
-}
-
-.ar .ar-f,
-.ar-detail .ar-f {
-  fill: var(--foil);
-}
-
-.ar .ar-a,
-.ar-detail .ar-a {
-  fill: var(--acc);
-}
-
-.ar .ar-c,
-.ar-detail .ar-c {
-  fill: var(--cloth);
 }
 
 /* --- Play ring, caption, arrows -------------------------------------------------------------- */
@@ -862,11 +801,12 @@
 }
 
 .ar-p-title {
-  font: 112px 'Instrument Serif', Georgia, serif;
+  font: 88px 'Instrument Serif', Georgia, serif;
 }
 
 .ar-p-blurb {
-  font: italic 18px 'Newsreader Variable', Georgia, serif;
+  font: italic 17px 'Newsreader Variable', Georgia, serif;
+  opacity: 0.85;
 }
 
 .ar-p-foot {

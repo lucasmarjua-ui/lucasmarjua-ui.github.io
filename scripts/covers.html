@@ -1,0 +1,401 @@
+<!doctype html>
+<html><body style="margin:0;background:#000">
+<canvas id="c" width="948" height="1680"></canvas>
+<script>
+const W = 948, H = 1680;
+const cv = document.getElementById('c');
+const ctx = cv.getContext('2d');
+
+// Seeded random so every render is the same.
+let seed = 7;
+const rnd = () => ((seed = (seed * 16807) % 2147483647) - 1) / 2147483646;
+const lerp = (a, b, t) => a + (b - a) * t;
+
+function grad(stops, x0, y0, x1, y1) {
+  const g = ctx.createLinearGradient(x0, y0, x1, y1);
+  stops.forEach(([o, c]) => g.addColorStop(o, c));
+  return g;
+}
+function radial(stops, x, y, r0, r1, x1 = x, y1 = y) {
+  const g = ctx.createRadialGradient(x, y, r0, x1, y1, r1);
+  stops.forEach(([o, c]) => g.addColorStop(o, c));
+  return g;
+}
+function glow(x, y, r, color, alpha = 1) {
+  ctx.save();
+  ctx.globalCompositeOperation = 'lighter';
+  ctx.globalAlpha = alpha;
+  ctx.fillStyle = radial([[0, color], [1, 'rgba(0,0,0,0)']], x, y, 0, r);
+  ctx.fillRect(x - r, y - r, r * 2, r * 2);
+  ctx.restore();
+}
+function backdrop(top, bottom, lightX, lightY, lightR, lightColor) {
+  ctx.fillStyle = grad([[0, top], [1, bottom]], 0, 0, 0, H);
+  ctx.fillRect(0, 0, W, H);
+  ctx.fillStyle = radial([[0, lightColor], [1, 'rgba(0,0,0,0)']], lightX, lightY, 0, lightR);
+  ctx.fillRect(0, 0, W, H);
+}
+function finish(grainAmt = 16, vig = 0.55) {
+  // Vignette.
+  ctx.fillStyle = radial([[0, 'rgba(0,0,0,0)'], [0.6, 'rgba(0,0,0,0)'], [1, `rgba(0,0,0,${vig})`]], W / 2, H * 0.55, 0, H * 0.75);
+  ctx.fillRect(0, 0, W, H);
+  // Film grain.
+  const img = ctx.getImageData(0, 0, W, H);
+  const d = img.data;
+  for (let i = 0; i < d.length; i += 4) {
+    const n = (rnd() - 0.5) * grainAmt;
+    d[i] += n; d[i + 1] += n; d[i + 2] += n;
+  }
+  ctx.putImageData(img, 0, 0);
+}
+function softShadow(cx, cy, rx, ry, alpha = 0.7, blur = 30) {
+  ctx.save();
+  ctx.filter = `blur(${blur}px)`;
+  ctx.fillStyle = `rgba(0,0,0,${alpha})`;
+  ctx.beginPath();
+  ctx.ellipse(cx, cy, rx, ry, 0, 0, Math.PI * 2);
+  ctx.fill();
+  ctx.restore();
+}
+
+// ---------------------------------------------------------------- MasterCinema
+function mastercinema() {
+  backdrop('#24090d', '#0e0406', 260, 520, 900, 'rgba(120,30,36,0.35)');
+  // Velvet folds: soft vertical bands.
+  ctx.save();
+  ctx.globalAlpha = 0.22;
+  for (let x = -40; x < W + 80; x += 70 + rnd() * 50) {
+    const w = 40 + rnd() * 60;
+    ctx.fillStyle = grad([[0, 'rgba(0,0,0,0)'], [0.5, 'rgba(0,0,0,0.9)'], [1, 'rgba(0,0,0,0)']], x, 0, x + w, 0);
+    ctx.fillRect(x, 0, w, H);
+  }
+  ctx.restore();
+  // Projector beam from the top left, falling on the ticket.
+  ctx.save();
+  ctx.globalCompositeOperation = 'lighter';
+  ctx.filter = 'blur(26px)';
+  ctx.fillStyle = grad([[0, 'rgba(255,226,180,0.32)'], [1, 'rgba(255,214,160,0.05)']], 0, 120, 520, 1300);
+  ctx.beginPath();
+  ctx.moveTo(-60, 120); ctx.lineTo(60, 60); ctx.lineTo(820, 1180); ctx.lineTo(300, 1420);
+  ctx.closePath(); ctx.fill();
+  ctx.restore();
+  // Dust in the beam.
+  ctx.save();
+  ctx.globalCompositeOperation = 'lighter';
+  for (let i = 0; i < 420; i++) {
+    const t = rnd();
+    const x = lerp(0, 560, t) + (rnd() - 0.3) * lerp(60, 420, t);
+    const y = lerp(90, 1300, t) + (rnd() - 0.5) * 80;
+    const r = rnd() * 2.2 + 0.4;
+    ctx.fillStyle = `rgba(255,236,200,${rnd() * 0.5 * (1 - t * 0.4)})`;
+    ctx.beginPath(); ctx.arc(x, y, r, 0, Math.PI * 2); ctx.fill();
+  }
+  ctx.restore();
+  // Pool of light on the floor.
+  glow(520, 1300, 380, 'rgba(255,200,150,0.22)');
+
+  // The ticket stub.
+  ctx.save();
+  ctx.translate(500, 1270);
+  ctx.rotate(-0.21);
+  const tw = 470, th = 220;
+  const path = new Path2D();
+  path.moveTo(-tw / 2, -th / 2);
+  path.lineTo(tw / 2 - 20, -th / 2);
+  // torn right edge
+  for (let y = -th / 2; y <= th / 2; y += 10) path.lineTo(tw / 2 - 20 + (rnd() - 0.5) * 14, y);
+  path.lineTo(-tw / 2, th / 2);
+  path.lineTo(-tw / 2, 22);
+  path.arc(-tw / 2, 0, 22, Math.PI / 2, -Math.PI / 2, true);
+  path.closePath();
+  ctx.save();
+  ctx.shadowColor = 'rgba(0,0,0,0.75)';
+  ctx.shadowBlur = 50; ctx.shadowOffsetX = 18; ctx.shadowOffsetY = 34;
+  ctx.fillStyle = '#9d1d26';
+  ctx.fill(path);
+  ctx.restore();
+  ctx.save();
+  ctx.clip(path);
+  // paper colour and curl shading
+  ctx.fillStyle = grad([[0, '#c9343b'], [0.45, '#a8222b'], [0.85, '#7c121b'], [1, '#5c0c13']], -tw / 2, -th / 2, tw / 2, th / 2);
+  ctx.fillRect(-tw, -th, tw * 2, th * 2);
+  ctx.fillStyle = grad([[0, 'rgba(255,220,190,0.28)'], [0.4, 'rgba(255,220,190,0)']], -tw / 2, -th / 2, -tw / 4, th / 2);
+  ctx.fillRect(-tw, -th, tw * 2, th * 2);
+  // printed frame and type
+  ctx.strokeStyle = 'rgba(248,222,186,0.75)'; ctx.lineWidth = 2;
+  ctx.strokeRect(-tw / 2 + 40, -th / 2 + 22, tw - 110, th - 44);
+  ctx.fillStyle = 'rgba(248,222,186,0.9)';
+  ctx.textAlign = 'center';
+  ctx.font = '600 15px Georgia, serif';
+  ctx.fillText('N\u00ba 0042  \u00b7  CINEMA HOUSE', -30, -th / 2 + 54);
+  ctx.font = 'bold 64px Georgia, serif';
+  ctx.fillText('ADMIT ONE', -30, 18);
+  ctx.font = 'italic 17px Georgia, serif';
+  ctx.fillText('Row F \u00b7 Seat 12 \u00b7 Late show', -30, 64);
+  // perforations
+  ctx.fillStyle = 'rgba(40,6,10,0.55)';
+  for (let y = -th / 2 + 10; y < th / 2; y += 14) { ctx.beginPath(); ctx.arc(tw / 2 - 62, y, 2.4, 0, 7); ctx.fill(); }
+  // paper fibres
+  for (let i = 0; i < 1600; i++) {
+    ctx.fillStyle = `rgba(${rnd() > 0.5 ? '255,230,210' : '30,0,4'},${rnd() * 0.08})`;
+    ctx.fillRect((rnd() - 0.5) * tw, (rnd() - 0.5) * th, rnd() * 6, 1);
+  }
+  ctx.restore();
+  ctx.restore();
+  finish(18, 0.65);
+}
+
+// ---------------------------------------------------------------- PawMatch
+function pawmatch() {
+  backdrop('#24413a', '#0f1d19', 500, 1050, 820, 'rgba(160,200,170,0.20)');
+  // Floor fades in below the horizon.
+  ctx.fillStyle = grad([[0, 'rgba(0,0,0,0)'], [1, 'rgba(0,0,0,0.35)']], 0, 1000, 0, H);
+  ctx.fillRect(0, 1000, W, H);
+
+  // Lead: a red rope sweeping in from the top right and lying on the floor.
+  const rope = new Path2D();
+  rope.moveTo(1010, 760);
+  rope.bezierCurveTo(780, 860, 900, 1120, 640, 1190);
+  rope.bezierCurveTo(430, 1250, 200, 1180, 150, 1350);
+  rope.bezierCurveTo(110, 1480, 330, 1560, 520, 1520);
+  ctx.save();
+  ctx.filter = 'blur(10px)';
+  ctx.translate(14, 22);
+  ctx.strokeStyle = 'rgba(0,0,0,0.6)'; ctx.lineWidth = 24; ctx.lineCap = 'round';
+  ctx.stroke(rope);
+  ctx.restore();
+  ctx.lineCap = 'round';
+  ctx.strokeStyle = '#7d2414'; ctx.lineWidth = 22; ctx.stroke(rope);
+  ctx.strokeStyle = '#c9472a'; ctx.lineWidth = 16; ctx.stroke(rope);
+  ctx.save();
+  ctx.setLineDash([7, 9]);
+  ctx.strokeStyle = 'rgba(255,190,150,0.45)'; ctx.lineWidth = 12; ctx.stroke(rope);
+  ctx.setLineDash([]);
+  ctx.strokeStyle = 'rgba(255,220,190,0.35)'; ctx.lineWidth = 3;
+  ctx.translate(-3, -4); ctx.stroke(rope);
+  ctx.restore();
+  // brass clip at the end
+  ctx.save();
+  ctx.translate(530, 1518); ctx.rotate(-0.15);
+  ctx.fillStyle = grad([[0, '#f7dc94'], [0.5, '#b8862f'], [1, '#5b3d10']], -30, -14, 30, 14);
+  ctx.beginPath(); ctx.roundRect(-8, -13, 62, 26, 12); ctx.fill();
+  ctx.strokeStyle = '#6a4614'; ctx.lineWidth = 5;
+  ctx.beginPath(); ctx.arc(70, 0, 16, 0, Math.PI * 2); ctx.stroke();
+  ctx.restore();
+
+  // Tennis ball.
+  const bx = 560, by = 1230, r = 150;
+  softShadow(bx + 40, by + r - 6, r * 1.05, 34, 0.75, 24);
+  ctx.save();
+  ctx.beginPath(); ctx.arc(bx, by, r, 0, Math.PI * 2); ctx.clip();
+  ctx.fillStyle = radial([[0, '#f6ffad'], [0.35, '#d7ea52'], [0.75, '#97ad25'], [1, '#3f4c0c']], bx - r * 0.4, by - r * 0.45, 10, r * 1.35, bx, by);
+  ctx.fillRect(bx - r, by - r, r * 2, r * 2);
+  // felt fuzz
+  for (let i = 0; i < 9000; i++) {
+    const a = rnd() * Math.PI * 2, rr = Math.sqrt(rnd()) * r;
+    const x = bx + Math.cos(a) * rr, y = by + Math.sin(a) * rr;
+    const lit = 1 - Math.hypot(x - (bx - r * 0.4), y - (by - r * 0.45)) / (r * 2);
+    ctx.strokeStyle = rnd() > 0.5 ? `rgba(255,255,200,${0.12 * lit + 0.02})` : `rgba(40,50,0,${0.12})`;
+    ctx.lineWidth = 1;
+    const b = rnd() * Math.PI * 2;
+    ctx.beginPath(); ctx.moveTo(x, y); ctx.lineTo(x + Math.cos(b) * 4, y + Math.sin(b) * 4); ctx.stroke();
+  }
+  // seam
+  const seam = new Path2D();
+  seam.moveTo(bx - r * 1.1, by - r * 0.15);
+  seam.bezierCurveTo(bx - r * 0.5, by - r * 0.95, bx + r * 0.2, by + r * 0.2, bx + r * 0.45, by - r * 1.1);
+  const seam2 = new Path2D();
+  seam2.moveTo(bx - r * 0.5, by + r * 1.1);
+  seam2.bezierCurveTo(bx - r * 0.2, by + r * 0.1, bx + r * 0.6, by + r * 0.8, bx + r * 1.15, by + r * 0.05);
+  for (const s of [seam, seam2]) {
+    ctx.strokeStyle = 'rgba(70,80,20,0.5)'; ctx.lineWidth = 18; ctx.stroke(s);
+    ctx.strokeStyle = '#f4f2e2'; ctx.lineWidth = 11; ctx.stroke(s);
+  }
+  // shade the seam with the sphere's light
+  ctx.fillStyle = radial([[0, 'rgba(0,0,0,0)'], [0.55, 'rgba(0,0,0,0)'], [1, 'rgba(20,26,0,0.75)']], bx - r * 0.35, by - r * 0.4, 0, r * 1.6, bx, by);
+  ctx.fillRect(bx - r, by - r, r * 2, r * 2);
+  ctx.restore();
+  // specular sheen
+  ctx.save(); ctx.filter = 'blur(18px)';
+  ctx.fillStyle = 'rgba(255,255,230,0.35)';
+  ctx.beginPath(); ctx.ellipse(bx - r * 0.42, by - r * 0.48, 44, 30, -0.6, 0, 7); ctx.fill();
+  ctx.restore();
+  finish(16, 0.6);
+}
+
+// ---------------------------------------------------------------- RetroGames
+function retrogames() {
+  backdrop('#1e1433', '#09060f', 474, 640, 760, 'rgba(90,200,255,0.14)');
+  // Glow of an arcade screen just above the frame, with faint scanlines.
+  glow(474, 360, 700, 'rgba(255,60,170,0.10)');
+  glow(474, 420, 520, 'rgba(70,200,255,0.16)');
+  ctx.fillStyle = 'rgba(0,0,0,0.16)';
+  for (let y = 0; y < H; y += 4) ctx.fillRect(0, y, W, 1.4);
+
+  const cx = 474, baseY = 1400;
+  // control panel surface
+  ctx.fillStyle = grad([[0, '#1b1424'], [1, '#08060b']], 0, 1180, 0, H);
+  ctx.beginPath(); ctx.moveTo(0, 1240); ctx.lineTo(W, 1190); ctx.lineTo(W, H); ctx.lineTo(0, H); ctx.closePath(); ctx.fill();
+  ctx.strokeStyle = 'rgba(120,200,255,0.25)'; ctx.lineWidth = 2;
+  ctx.beginPath(); ctx.moveTo(0, 1240); ctx.lineTo(W, 1190); ctx.stroke();
+  softShadow(cx + 60, baseY + 10, 230, 40, 0.8, 26);
+  // mounting plate
+  ctx.fillStyle = grad([[0, '#2d2733'], [1, '#0d0b10']], 0, baseY - 50, 0, baseY + 40);
+  ctx.beginPath(); ctx.ellipse(cx, baseY, 170, 46, 0, 0, 7); ctx.fill();
+  ctx.strokeStyle = 'rgba(150,210,255,0.35)'; ctx.lineWidth = 2;
+  ctx.beginPath(); ctx.ellipse(cx, baseY - 2, 168, 44, 0, Math.PI * 1.05, Math.PI * 1.95); ctx.stroke();
+  // rubber boot
+  ctx.fillStyle = grad([[0, '#050407'], [0.45, '#2a2530'], [1, '#050407']], cx - 60, 0, cx + 60, 0);
+  ctx.beginPath(); ctx.moveTo(cx - 62, baseY - 6); ctx.quadraticCurveTo(cx - 30, baseY - 60, cx - 18, baseY - 96);
+  ctx.lineTo(cx + 18, baseY - 96); ctx.quadraticCurveTo(cx + 30, baseY - 60, cx + 62, baseY - 6); ctx.closePath(); ctx.fill();
+  // shaft
+  ctx.fillStyle = grad([[0, '#1a1a1e'], [0.35, '#c9c9d2'], [0.55, '#7d7d88'], [1, '#121216']], cx - 18, 0, cx + 18, 0);
+  ctx.fillRect(cx - 17, 1060, 34, baseY - 96 - 1060);
+  // ball top
+  const by = 1010, r = 112;
+  ctx.save();
+  ctx.beginPath(); ctx.arc(cx, by, r, 0, 7); ctx.clip();
+  ctx.fillStyle = radial([[0, '#ffb3b3'], [0.25, '#f0414f'], [0.7, '#9c0f20'], [1, '#2a0208']], cx - r * 0.38, by - r * 0.45, 4, r * 1.3, cx, by);
+  ctx.fillRect(cx - r, by - r, r * 2, r * 2);
+  // cyan rim light from the screen
+  ctx.strokeStyle = 'rgba(120,220,255,0.55)'; ctx.lineWidth = 16; ctx.filter = 'blur(8px)';
+  ctx.beginPath(); ctx.arc(cx, by, r, Math.PI * 1.1, Math.PI * 1.75); ctx.stroke();
+  ctx.restore();
+  ctx.save(); ctx.filter = 'blur(6px)';
+  ctx.fillStyle = 'rgba(255,255,255,0.85)';
+  ctx.beginPath(); ctx.ellipse(cx - 40, by - 52, 30, 16, -0.6, 0, 7); ctx.fill();
+  ctx.restore();
+  ctx.save(); ctx.filter = 'blur(2px)';
+  ctx.fillStyle = 'rgba(255,255,255,0.95)';
+  ctx.beginPath(); ctx.ellipse(cx - 44, by - 56, 11, 6, -0.6, 0, 7); ctx.fill();
+  ctx.restore();
+  // one fire button
+  const fx = 760, fy = 1330;
+  softShadow(fx + 18, fy + 14, 58, 16, 0.7, 12);
+  ctx.fillStyle = '#0b0910'; ctx.beginPath(); ctx.ellipse(fx, fy + 8, 54, 18, 0, 0, 7); ctx.fill();
+  ctx.fillStyle = radial([[0, '#ffe58a'], [0.5, '#e0a91e'], [1, '#6b4600']], fx - 16, fy - 14, 2, 70, fx, fy);
+  ctx.beginPath(); ctx.ellipse(fx, fy, 46, 16, 0, 0, 7); ctx.fill();
+  ctx.fillRect(fx - 46, fy, 92, 8);
+  ctx.beginPath(); ctx.ellipse(fx, fy + 8, 46, 16, 0, 0, Math.PI); ctx.fill();
+  finish(16, 0.6);
+}
+
+// ---------------------------------------------------------------- OneDay
+function oneday() {
+  const hz = 1240;
+  ctx.fillStyle = grad([[0, '#0a1230'], [0.45, '#1f2c5e'], [0.72, '#7a4a5e'], [0.88, '#d9875a'], [1, '#f6c27c']], 0, 0, 0, hz);
+  ctx.fillRect(0, 0, W, hz);
+  // faint stars high up
+  for (let i = 0; i < 160; i++) {
+    const y = rnd() * 520;
+    ctx.fillStyle = `rgba(255,255,240,${rnd() * 0.55 * (1 - y / 520)})`;
+    ctx.beginPath(); ctx.arc(rnd() * W, y, rnd() * 1.6 + 0.3, 0, 7); ctx.fill();
+  }
+  // the sun, half risen
+  glow(474, hz, 760, 'rgba(255,170,90,0.35)');
+  glow(474, hz, 300, 'rgba(255,220,150,0.6)');
+  ctx.save();
+  ctx.beginPath(); ctx.rect(0, 0, W, hz); ctx.clip();
+  ctx.fillStyle = radial([[0, '#fffbe8'], [0.7, '#ffe2a0'], [1, '#ffb866']], 474, hz, 0, 118);
+  ctx.beginPath(); ctx.arc(474, hz + 14, 118, 0, 7); ctx.fill();
+  ctx.restore();
+  // thin clouds across the sun
+  ctx.save(); ctx.filter = 'blur(10px)';
+  for (const [y, w, a] of [[1080, 520, 0.28], [1150, 700, 0.22], [1010, 340, 0.18]]) {
+    ctx.fillStyle = `rgba(90,40,60,${a})`;
+    ctx.beginPath(); ctx.ellipse(474 + (rnd() - 0.5) * 160, y, w / 2, 12, 0, 0, 7); ctx.fill();
+  }
+  ctx.restore();
+  // the sea
+  ctx.fillStyle = grad([[0, '#3a2c48'], [0.25, '#1b1d3c'], [1, '#070a1a']], 0, hz, 0, H);
+  ctx.fillRect(0, hz, W, H - hz);
+  // reflection: broken horizontal strokes
+  ctx.save();
+  ctx.globalCompositeOperation = 'lighter';
+  for (let y = hz + 4; y < H; y += 5 + (y - hz) * 0.012) {
+    const t = (y - hz) / (H - hz);
+    const n = 3 + Math.floor(rnd() * 4);
+    for (let k = 0; k < n; k++) {
+      const spread = lerp(110, 260, t);
+      const x = 474 + (rnd() - 0.5) * spread * 2;
+      const w = rnd() * lerp(60, 160, t) + 10;
+      ctx.fillStyle = `rgba(255,${190 + rnd() * 50},${120 + rnd() * 60},${(1 - t) * 0.5 * rnd() + 0.04})`;
+      ctx.fillRect(x - w / 2, y, w, 1.6 + t * 2.5);
+    }
+  }
+  ctx.restore();
+  // mist on the horizon
+  ctx.save(); ctx.filter = 'blur(20px)';
+  ctx.fillStyle = 'rgba(255,200,170,0.22)';
+  ctx.fillRect(-40, hz - 24, W + 80, 40);
+  ctx.restore();
+  // a single far boat
+  ctx.fillStyle = 'rgba(20,14,30,0.9)';
+  ctx.beginPath(); ctx.moveTo(704, hz + 8); ctx.lineTo(740, hz + 8); ctx.lineTo(734, hz + 13); ctx.lineTo(710, hz + 13); ctx.closePath(); ctx.fill();
+  ctx.fillRect(721, hz - 22, 2, 30);
+  ctx.beginPath(); ctx.moveTo(723, hz - 20); ctx.lineTo(738, hz + 4); ctx.lineTo(723, hz + 4); ctx.closePath(); ctx.fill();
+  finish(14, 0.5);
+}
+
+// ---------------------------------------------------------------- This site
+const DOG = [
+  '................', '...........d.d..', '..s........dtdt.', '..w........tkwtw', '..w........twwwn', '..w.......twwww.',
+  '..wwwwwtttwwww..', '...wwwtttwwwww..', '...wwwwwwwwwww..', '...wwssssssww...', '...ww......ww...', '...ws......ws...',
+];
+const PAL = { w: [241, 237, 228], s: [207, 200, 186], t: [194, 122, 58], d: [110, 63, 28], k: [20, 20, 18], n: [42, 36, 32] };
+function portfolio() {
+  backdrop('#1b2219', '#080a07', 474, 980, 700, 'rgba(236,235,227,0.10)');
+  // green screen light from the left, as if from a monitor just out of frame
+  glow(-60, 1060, 760, 'rgba(74,222,128,0.20)');
+  const s = 34, dep = 16; // cube size and oblique depth
+  const ox = 474 - (16 * s) / 2 - 10, oy = 1340 - 12 * s;
+  softShadow(474 + 30, 1352, 300, 34, 0.85, 22);
+  const at = (x, y) => (DOG[y] && DOG[y][x] && DOG[y][x] !== '.' ? DOG[y][x] : null);
+  const rgb = (c, f, g = 0) => `rgb(${Math.min(255, c[0] * f + g * 0.3)},${Math.min(255, c[1] * f + g)},${Math.min(255, c[2] * f + g * 0.4)})`;
+  // back to front: rows from bottom? Draw right faces then tops then fronts per cell, from right to left so overlaps read.
+  for (let y = 0; y < 12; y++) {
+    for (let x = 15; x >= 0; x--) {
+      const ch = at(x, y);
+      if (!ch) continue;
+      const c = PAL[ch];
+      const px = ox + x * s, py = oy + y * s;
+      // green bounce on the left side of the figure
+      const g = Math.max(0, 30 - x * 3);
+      if (!at(x + 1, y)) {
+        ctx.fillStyle = rgb(c, 0.55, g * 0.3);
+        ctx.beginPath(); ctx.moveTo(px + s, py); ctx.lineTo(px + s + dep, py - dep); ctx.lineTo(px + s + dep, py + s - dep); ctx.lineTo(px + s, py + s); ctx.closePath(); ctx.fill();
+      }
+      if (!at(x, y - 1)) {
+        ctx.fillStyle = rgb(c, 1.08, g);
+        ctx.beginPath(); ctx.moveTo(px, py); ctx.lineTo(px + dep, py - dep); ctx.lineTo(px + s + dep, py - dep); ctx.lineTo(px + s, py); ctx.closePath(); ctx.fill();
+      }
+      ctx.fillStyle = grad([[0, rgb(c, 0.98, g)], [1, rgb(c, 0.78, g)]], px, py, px + s, py + s);
+      ctx.fillRect(px, py, s + 0.5, s + 0.5);
+      ctx.strokeStyle = 'rgba(0,0,0,0.12)'; ctx.lineWidth = 1;
+      ctx.strokeRect(px + 0.5, py + 0.5, s - 1, s - 1);
+    }
+  }
+  // soft light wrap over the figure
+  ctx.save();
+  ctx.globalCompositeOperation = 'soft-light';
+  ctx.fillStyle = radial([[0, 'rgba(255,255,255,0.45)'], [1, 'rgba(255,255,255,0)']], 360, 1000, 40, 480);
+  ctx.fillRect(0, 0, W, H);
+  ctx.restore();
+  // floor reflection line
+  ctx.fillStyle = grad([[0, 'rgba(236,235,227,0)'], [0.5, 'rgba(236,235,227,0.12)'], [1, 'rgba(236,235,227,0)']], 0, 0, W, 0);
+  ctx.fillRect(0, 1356, W, 2);
+  finish(14, 0.6);
+}
+
+window.render = (id) => {
+  seed = 7;
+  ctx.setTransform(1, 0, 0, 1, 0, 0);
+  ctx.filter = 'none';
+  ctx.globalAlpha = 1;
+  ctx.globalCompositeOperation = 'source-over';
+  ctx.clearRect(0, 0, W, H);
+  ({ mastercinema, pawmatch, retrogames, oneday, portfolio })[id]();
+  return cv.toDataURL('image/webp', 0.86);
+};
+</script>
+</body></html>
