@@ -10,7 +10,7 @@ import Footer from './sections/Footer';
 import Header from './sections/Header';
 import Hero from './sections/Hero';
 import Log from './sections/Log';
-import Projects from './sections/Projects';
+import Archive from './sections/Archive';
 import Skills from './sections/Skills';
 
 // three.js only loads after the page itself, so the first paint stays fast.
@@ -37,7 +37,7 @@ export default function App() {
         <Header />
         <main className="relative z-[1] overflow-x-clip">
           <Hero />
-          <Projects />
+          <Archive />
           <About />
           <Skills />
           <Contributions />

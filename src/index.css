@@ -213,45 +213,6 @@ svg.pixelated {
     calc(var(--sx) * 12) calc(var(--sy) * 14) 18px rgba(0, 0, 0, 0.5);
 }
 
-/* 3D tilt for project cards (see components/Tilt.tsx). */
-.tilt {
-  --rx: 0deg;
-  --ry: 0deg;
-  --gx: 50%;
-  --gy: 50%;
-  position: relative;
-  transform: perspective(1100px) rotateX(var(--rx)) rotateY(var(--ry));
-  transform-style: preserve-3d;
-  transition: transform 450ms cubic-bezier(0.2, 0.8, 0.2, 1);
-}
-
-.tilt[data-tilting] {
-  transition: transform 80ms linear;
-}
-
-.tilt::after {
-  content: '';
-  position: absolute;
-  inset: 0;
-  pointer-events: none;
-  background: radial-gradient(circle at var(--gx) var(--gy), rgba(236, 235, 227, 0.08), transparent 45%);
-  opacity: 0;
-  transition: opacity 300ms;
-}
-
-.tilt[data-tilting]::after {
-  opacity: 1;
-}
-
-/* Lifts the inner layers off the card face while it tilts. */
-.tilt .lift {
-  transform: translateZ(28px);
-}
-
-.tilt > * {
-  transform-style: preserve-3d;
-}
-
 /* Intro exit: the cover breaks into blocks that drop away (see components/Intro.tsx). */
 @keyframes block-drop {
   to {
@@ -294,63 +255,5 @@ svg.pixelated {
   .fade-up {
     opacity: 1;
     transform: none;
-  }
-}
-
-/* Project screenshots: block wipe between images (see sections/Projects.tsx). */
-@keyframes wipe-in {
-  from {
-    opacity: 0;
-  }
-  to {
-    opacity: 1;
-  }
-}
-
-@keyframes wipe-out {
-  from {
-    opacity: 1;
-  }
-  to {
-    opacity: 0;
-  }
-}
-
-.shot-in {
-  animation: shot-in 700ms cubic-bezier(0.2, 0.8, 0.2, 1) both;
-}
-
-@keyframes shot-in {
-  from {
-    transform: scale(1.06);
-  }
-}
-
-/* Project card stack (wide screens): the layer that sinks back as the next card covers it. */
-.stack-layer {
-  will-change: transform, filter;
-}
-
-/* Narrow screens: each project card swings up into place in 3D as it arrives. */
-@media (max-width: 1023px) {
-  .card-enter {
-    opacity: 0;
-    transform: perspective(900px) translateY(48px) rotateX(18deg);
-    transform-origin: 50% 100%;
-  }
-
-  .card-enter.card-entered {
-    opacity: 1;
-    transform: none;
-    transition:
-      opacity 500ms ease,
-      transform 800ms cubic-bezier(0.2, 0.8, 0.2, 1);
-  }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .card-enter {
-    opacity: 1 !important;
-    transform: none !important;
   }
 }

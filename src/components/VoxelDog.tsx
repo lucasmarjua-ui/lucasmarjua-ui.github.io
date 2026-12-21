@@ -1,8 +1,8 @@
 import { useEffect, useRef } from 'react';
 import * as THREE from 'three';
-import { DOG_FRAMES } from './Pixel';
+import { DOG_FRAMES, DOG_PALETTE } from './Pixel';
 
-// Byte, the site's dachshund, as a 3D voxel model that keeps the visitor company. No words.
+// Byte, the site's Jack Russell terrier, as a 3D voxel model that keeps the visitor company. No words.
 //  - Hero: he stands on a block platform (#byte-stage) and looks at the pointer.
 //  - Scrolling: he hops down and runs along the bottom of the screen, as far as you scroll;
 //    at an edge he turns round, and scrolling back up sends him the other way.
@@ -11,9 +11,9 @@ import { DOG_FRAMES } from './Pixel';
 //  - Stop scrolling and he stops, turns to look at you and wags his tail.
 // The platform is drawn at half resolution (chunky pixel art); the small running dog is sharp.
 
-const COLORS: Record<string, string> = { o: '#e5804f', d: '#9a4f2c', k: '#141412', w: '#f3d9b8' };
+const COLORS = DOG_PALETTE;
 const MODEL_W = 17; // world units across the model, used to size it in CSS pixels
-const MODEL_H = 13;
+const MODEL_H = 14;
 const LEG_PHASE = [0, Math.PI, Math.PI, 0]; // trot: diagonal legs move together
 
 type Voxel = { base: THREE.Vector3; leg: number; tail: number; head: boolean };
@@ -30,15 +30,15 @@ function buildVoxels() {
       const key = rows[y][x];
       if (!COLORS[key]) continue;
       const isLeg = y >= height - 2;
-      const isTail = x <= 2 && y >= 4 && y <= 6;
+      const isTail = x <= 2 && y <= 6; // upright tail
       const depths = isLeg ? [-1, 1] : isTail ? [0] : [-1, 0, 1];
       for (const z of depths) {
-        const c = key === 'k' && !isLeg && z === 0 ? 'o' : key;
+        const c = key === 'k' && !isLeg && z === 0 ? 'w' : key; // eyes only on the outside faces
         voxels.push({
           base: new THREE.Vector3(x - width / 2 + 0.5, height / 2 - y - 0.5, z),
           leg: isLeg ? (x < width / 2 ? 0 : 2) + (z < 0 ? 0 : 1) : -1,
-          tail: isTail ? 3 - x : 0,
-          head: x >= 10 && y <= 4,
+          tail: isTail ? (7 - y) / 3 : 0, // the tip swings the most
+          head: x >= 10 && y <= 5,
         });
         colors.push(new THREE.Color(COLORS[c]));
       }
@@ -113,7 +113,7 @@ export default function VoxelDog({ reduced }: { reduced: boolean }) {
       new THREE.MeshBasicMaterial({ color: 0x000000, transparent: true, opacity: 0.4 }),
     );
     shadow.rotation.x = -Math.PI / 2;
-    shadow.position.y = -5.46;
+    shadow.position.y = -5.96;
     dog.add(shadow); // stays on the ground when Byte jumps (moved below)
 
     // The hero platform stays in the hero when Byte jumps off it.
@@ -125,7 +125,7 @@ export default function VoxelDog({ reduced }: { reduced: boolean }) {
     for (let i = 0; i < slabCols * slabRows; i++) {
       const cx = i % slabCols;
       const cz = Math.floor(i / slabCols);
-      tmp.position.set(cx - slabCols / 2 + 0.5, -6 - ((cx * 7 + cz * 3) % 5 === 0 ? 0.15 : 0), cz - slabRows / 2 + 0.5);
+      tmp.position.set(cx - slabCols / 2 + 0.5, -6.5 - ((cx * 7 + cz * 3) % 5 === 0 ? 0.15 : 0), cz - slabRows / 2 + 0.5);
       tmp.updateMatrix();
       slab.setMatrixAt(i, tmp.matrix);
       slab.setColorAt(i, new THREE.Color((cx + cz) % 2 ? '#3a3b35' : '#2e302b'));
@@ -188,10 +188,13 @@ export default function VoxelDog({ reduced }: { reduced: boolean }) {
       }
       const size = runSize();
       const dogH = (size * MODEL_H) / MODEL_W;
-      if (!reduced && w >= 640) {
-        for (const el of document.querySelectorAll('[data-byte-spot]')) {
+      if (!reduced) {
+        for (const el of document.querySelectorAll<HTMLElement>('[data-byte-spot]')) {
+          // Title spots on wide screens only; the archive floor spot everywhere.
+          const floor = el.dataset.byteSpot === 'floor';
+          if (!floor && w < 640) continue;
           const r = el.getBoundingClientRect();
-          if (r.width && r.top > 70 && r.bottom < h * 0.62) {
+          if (r.width && r.top > 70 && r.bottom < (floor ? h - 20 : h * 0.62)) {
             // Paws on the title's baseline.
             return { mode: 'spot' as Mode, x: r.left + size / 2, y: r.bottom - dogH / 2 + dogH * 0.08, size, el };
           }
@@ -289,13 +292,14 @@ export default function VoxelDog({ reduced }: { reduced: boolean }) {
       toWorld(pos.x, pos.y - lift, v);
       dog.position.copy(v);
       dog.scale.setScalar(Math.max(0.0001, scale * pop));
-      shadow.position.y = -5.46 - lift * perPx / Math.max(scale, 0.0001);
+      shadow.position.y = -5.96 - lift * perPx / Math.max(scale, 0.0001);
       (shadow.material as THREE.MeshBasicMaterial).opacity = 0.4 * (1 - clamp01(lift / 120));
 
       // Which way he looks.
       let want: number;
       if (mode === 'hero' && !jump) want = -0.45 + pointer.x * 0.5;
-      else if (mode === 'spot' && !jump) want = Math.PI + 0.55; // towards the title, face showing
+      else if (mode === 'spot' && !jump)
+        want = (spotEl as HTMLElement | null)?.dataset.byteFace === 'right' ? -0.55 : Math.PI + 0.55; // towards the title or the tapes
       else if (idle && !jump) want = -1.15; // stopped: turns to look at you
       else want = facing > 0 ? -0.22 : Math.PI + 0.22;
       turn = reduced ? want : turnTowards(turn, want, 0.12);

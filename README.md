@@ -4,7 +4,7 @@
 [![Live site](https://img.shields.io/badge/live-lucasmarjua--ui.github.io-8A2BE2)](https://lucasmarjua-ui.github.io/)
 [![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
 
-My personal portfolio: a pixel-art, single-page site that introduces me, walks through my projects with real screenshots and hides a few secrets along the way.
+My personal portfolio: a pixel-art, single-page site that introduces me, shows my projects as a shelf of cloth-bound VHS tapes and hides a few secrets along the way.
 
 **[▶ Visit the site](https://lucasmarjua-ui.github.io/)**
 
@@ -14,10 +14,10 @@ My personal portfolio: a pixel-art, single-page site that introduces me, walks t
 |---|---|
 | UI | React 18, TypeScript |
 | Styling | Tailwind CSS, self-hosted Silkscreen pixel font for headings and Atkinson Hyperlegible for running text |
-| 3D | three.js: Byte, a voxel dachshund who keeps you company, with no words. He stands on a block platform in the hero, then hops down and runs along the bottom of the screen as you scroll (turning at the edges and when you scroll back up), jumps up beside each section title while it is on screen, and stops to look at you and wag when you stop (`src/components/VoxelDog.tsx`, lazy loaded) |
-| Projects | On wide screens the projects stack like cards: each pins near the top, the next slides over it and the one underneath sinks back in 3D and dims. Screenshots change with a pixel block wipe; on phones each card swings up into place (`src/sections/Projects.tsx`) |
+| 3D | three.js: Byte, a voxel Jack Russell terrier who keeps you company, with no words. He stands on a block platform in the hero, then hops down and runs along the bottom of the screen as you scroll (turning at the edges and when you scroll back up), jumps up beside each section title while it is on screen, sits by the tape shelf, and stops to look at you and wag when you stop (`src/components/VoxelDog.tsx`, lazy loaded) |
+| Projects | A curved 3D shelf of VHS tapes dressed like cloth-bound books, each with its own engraved emblem in foil and one accent ink. The middle tape turns to show its cover; drag, use the arrows, the keyboard or the timeline to browse, and click the cover to grow a detail sheet out of it while the cover art bleeds in like ink (`src/sections/Archive.tsx`, `src/sections/Emblem.tsx`, `src/sections/archive-data.ts`) |
 | Pixel art | Hand-drawn sprites rendered as crisp SVG from text grids (`src/components/Pixel.tsx`) |
-| Intro & motion | A once-per-session intro where my name types out while Byte runs in underneath, then the screen breaks into blocks (`src/components/Intro.tsx`); project cards tilt in 3D towards the pointer; the hero name has a voxel extrusion that follows it |
+| Intro & motion | A once-per-session intro where my name types out while Byte runs in underneath, then the screen breaks into blocks (`src/components/Intro.tsx`); the hero name has a voxel extrusion that follows it |
 | Build animations | Sections assemble as they come into view: frames draw, images resolve block by block and text types in, leaving a green pixel trail (`src/build.tsx`) |
 | Data | Live GitHub contributions from [github-contributions-api](https://github.com/grubersjoe/github-contributions-api) |
 | Build & deploy | Vite, GitHub Actions → GitHub Pages |
@@ -25,7 +25,7 @@ My personal portfolio: a pixel-art, single-page site that introduces me, walks t
 ## Sections
 
 1. **Intro & hero** — my name types out while Byte runs in (skippable with Esc), then the hero: name, role, a line on what I build, links, and Byte in 3D, who then keeps you company down the page.
-2. **Projects** — a stack of cards that slide over each other as you scroll: a featured card for [MasterCinema](https://apps.apple.com/app/mastercinema/id6829498680), my movie-trivia game on the App Store, then cards for [OneDay](https://github.com/lucasmarjua-ui/oneday), [RetroGames](https://github.com/lucasmarjua-ui/retrogames) and [PawMatch](https://github.com/lucasmarjua-ui/pawmatch), each with a screenshot stepper, stack and links.
+2. **Projects** — a tape archive: [MasterCinema](https://apps.apple.com/app/mastercinema/id6829498680), my movie-trivia game on the App Store, [OneDay](https://github.com/lucasmarjua-ui/oneday), [RetroGames](https://github.com/lucasmarjua-ui/retrogames), [PawMatch](https://github.com/lucasmarjua-ui/pawmatch) and this site, each with an illustrated cover, its stack and links.
 3. **About me** — a "Player 1" character sheet: class, base, inventory and special move.
 4. **Skill tree** — six skill areas with the tools I use.
 5. **A year in blocks** — my GitHub contributions as a block grid, with a box to compare your own year.

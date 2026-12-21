@@ -11,7 +11,7 @@ import {
   type RefObject,
 } from 'react';
 import { createPortal } from 'react-dom';
-import { DOG_FRAMES, PixelArt } from './components/Pixel';
+import { DOG_FRAMES, DOG_PALETTE, PixelArt } from './components/Pixel';
 
 // "Build" animations: sections assemble themselves when they scroll into view.
 // Whatever is being built leaves a short trail of green pixels (the builder itself is invisible).
@@ -49,8 +49,6 @@ export function BuildProvider({ children }: { children: ReactNode }) {
 interface BuilderHandle {
   moveTo: (x: number, y: number) => void;
 }
-
-const DOG_PALETTE = { o: '#e5804f', d: '#9a4f2c', k: '#141412', w: '#f3d9b8' };
 
 function Builder({ handle }: { handle: RefObject<BuilderHandle> }) {
   const dogRef = useRef<HTMLDivElement>(null);

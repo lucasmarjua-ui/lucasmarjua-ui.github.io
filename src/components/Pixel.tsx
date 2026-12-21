@@ -43,29 +43,32 @@ export function PixelArt({
   );
 }
 
-const DOG_PALETTE: Palette = {
-  o: '#e5804f',
-  d: '#9a4f2c',
-  k: '#141412',
-  w: '#f3d9b8',
-  t: '#4ade80',
+// Byte is a Jack Russell terrier: white coat, tan face and ears, a tan saddle and an upright tail.
+export const DOG_PALETTE: Palette = {
+  w: '#f1ede4', // coat
+  s: '#cfc8ba', // shaded belly and paws
+  t: '#c27a3a', // tan markings
+  d: '#6e3f1c', // ear tips
+  k: '#141412', // eye
+  n: '#2a2420', // nose
 };
 
-const DOG_HEAD = [
-  '...........dd...',
-  '..........dooo..',
-  '..........ooko..',
-  '..........oooook',
-  'o.........oooo..',
-  'oo..oooooooooo..',
-  '.ooooooooooooo..',
-  '..oowwwwwwwooo..',
-  '..oooooooooooo..',
+const DOG_BODY = [
+  '................',
+  '...........d.d..',
+  '..s........dtdt.',
+  '..w........tkwtw',
+  '..w........twwwn',
+  '..w.......twwww.',
+  '..wwwwwtttwwww..',
+  '...wwwtttwwwww..',
+  '...wwwwwwwwwww..',
+  '...wwssssssww...',
 ];
 
 export const DOG_FRAMES = [
-  [...DOG_HEAD, '..o.o......o.o..', '..k.k......k.k..'],
-  [...DOG_HEAD, '...o.o....o.o...', '...k.k....k.k...'],
+  [...DOG_BODY, '...ww......ww...', '...ws......ws...'],
+  [...DOG_BODY, '....ww....ww....', '....ws....ws....'],
 ];
 
 export function Dog({ frame = 0, size = 4, className, style }: { frame?: number; size?: number; className?: string; style?: CSSProperties }) {
