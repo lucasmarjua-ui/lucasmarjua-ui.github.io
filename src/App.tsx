@@ -1,6 +1,5 @@
 import { lazy, Suspense, useState } from 'react';
 import { BuildProvider } from './build';
-import Guide from './components/Guide';
 import Intro from './components/Intro';
 import Toast from './components/Toast';
 import { SecretsProvider } from './secrets';
@@ -48,7 +47,6 @@ export default function App() {
         <div className="relative z-[1]">
           <Footer />
         </div>
-        <Guide />
         <Toast />
       </BuildProvider>
     </SecretsProvider>

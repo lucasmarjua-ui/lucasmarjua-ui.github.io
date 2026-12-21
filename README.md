@@ -14,18 +14,18 @@ My personal portfolio: a pixel-art, single-page site that introduces me, walks t
 |---|---|
 | UI | React 18, TypeScript |
 | Styling | Tailwind CSS, self-hosted Silkscreen pixel font for headings and Atkinson Hyperlegible for running text |
-| 3D | three.js: Byte, a voxel dachshund. He stands on a block platform in the hero and looks at the pointer, then hops into the corner and guides the tour: trots while you scroll, turns round when you scroll back, wags when you stop (`src/components/VoxelDog.tsx`, lazy loaded) |
-| Guide | At each section Byte says one line about it and offers the next stop (`src/components/Guide.tsx`) |
+| 3D | three.js: Byte, a voxel dachshund who keeps you company, with no words. He stands on a block platform in the hero, then hops down and runs along the bottom of the screen as you scroll (turning at the edges and when you scroll back up), jumps up beside each section title while it is on screen, and stops to look at you and wag when you stop (`src/components/VoxelDog.tsx`, lazy loaded) |
+| Projects | On wide screens the projects stack like cards: each pins near the top, the next slides over it and the one underneath sinks back in 3D and dims. Screenshots change with a pixel block wipe; on phones each card swings up into place (`src/sections/Projects.tsx`) |
 | Pixel art | Hand-drawn sprites rendered as crisp SVG from text grids (`src/components/Pixel.tsx`) |
-| Intro & motion | A once-per-session intro where Byte runs in and introduces Lucas, then the screen breaks into blocks (`src/components/Intro.tsx`); project cards tilt in 3D towards the pointer; the hero name has a voxel extrusion that follows it |
+| Intro & motion | A once-per-session intro where my name types out while Byte runs in underneath, then the screen breaks into blocks (`src/components/Intro.tsx`); project cards tilt in 3D towards the pointer; the hero name has a voxel extrusion that follows it |
 | Build animations | Sections assemble as they come into view: frames draw, images resolve block by block and text types in, leaving a green pixel trail (`src/build.tsx`) |
 | Data | Live GitHub contributions from [github-contributions-api](https://github.com/grubersjoe/github-contributions-api) |
 | Build & deploy | Vite, GitHub Actions → GitHub Pages |
 
 ## Sections
 
-1. **Intro & hero** — Byte runs in and introduces me (skippable with Esc), then the hero: name, role, a line on what I build, links, and Byte in 3D, who then guides you through the page.
-2. **Projects** — a featured card for [MasterCinema](https://apps.apple.com/app/mastercinema/id6829498680), my movie-trivia game on the App Store, then cards for [OneDay](https://github.com/lucasmarjua-ui/oneday), [RetroGames](https://github.com/lucasmarjua-ui/retrogames) and [PawMatch](https://github.com/lucasmarjua-ui/pawmatch), each with a screenshot stepper, stack and links.
+1. **Intro & hero** — my name types out while Byte runs in (skippable with Esc), then the hero: name, role, a line on what I build, links, and Byte in 3D, who then keeps you company down the page.
+2. **Projects** — a stack of cards that slide over each other as you scroll: a featured card for [MasterCinema](https://apps.apple.com/app/mastercinema/id6829498680), my movie-trivia game on the App Store, then cards for [OneDay](https://github.com/lucasmarjua-ui/oneday), [RetroGames](https://github.com/lucasmarjua-ui/retrogames) and [PawMatch](https://github.com/lucasmarjua-ui/pawmatch), each with a screenshot stepper, stack and links.
 3. **About me** — a "Player 1" character sheet: class, base, inventory and special move.
 4. **Skill tree** — six skill areas with the tools I use.
 5. **A year in blocks** — my GitHub contributions as a block grid, with a box to compare your own year.
@@ -39,14 +39,14 @@ There are 7 secrets on the page; the counter in the footer tracks the ones you'v
 - Semantic landmarks (`header`, `main`, `footer`) and a skip link.
 - Visible keyboard focus rings; every interactive sprite is a real button with a label.
 - Typed text keeps its full content for screen readers from the first frame.
-- The intro, build animations, roaming sprites, 3D tilt and the voxel dog's animation are switched off when the OS asks for reduced motion (Byte is drawn still, and the guide's tips still work).
+- The intro, build animations, roaming sprites, 3D tilt and the voxel dog's animation are switched off when the OS asks for reduced motion (Byte is drawn still).
 - The 3D canvas is decorative (`aria-hidden`) and the page works the same without WebGL.
 
 ## Project structure
 
 ```
 src/
-├── components/   # Intro, VoxelDog (3D), Guide, Tilt, pixel sprites, RoamingDog, SectionTitle, Toast
+├── components/   # Intro, VoxelDog (3D), Tilt, pixel sprites, RoamingDog, SectionTitle, Toast
 ├── sections/     # One component per page section
 ├── assets/       # Project screenshots (WebP)
 ├── data.ts       # Projects, skills, log and links in one place

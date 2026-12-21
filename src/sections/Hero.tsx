@@ -81,13 +81,10 @@ export default function Hero() {
           </ul>
         </div>
 
-        <figure className="relative">
+        <div className="relative">
           {/* Byte, in 3D, is drawn over this box by the canvas in VoxelDog. */}
           <div id="byte-stage" aria-hidden="true" className="h-56 w-full sm:h-72 lg:h-[400px]" />
-          <figcaption className={`fade-up ${on} copy-sm mx-auto -mt-2 max-w-[30ch] text-center !text-muted`} style={delay(1100)}>
-            This is Byte. Scroll down and he'll show you around.
-          </figcaption>
-        </figure>
+        </div>
       </div>
 
       <a
@@ -95,7 +92,7 @@ export default function Hero() {
         className={`fade-up ${on} absolute bottom-6 left-1/2 hidden -translate-x-1/2 flex-col items-center gap-2 text-[0.6rem] uppercase tracking-[0.14em] text-muted hover:text-cream sm:flex`}
         style={delay(1300)}
       >
-        Start the tour
+        Scroll
         <span className="animate-bounce">
           <Icon name="arrowDown" />
         </span>

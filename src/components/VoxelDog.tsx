@@ -2,18 +2,22 @@ import { useEffect, useRef } from 'react';
 import * as THREE from 'three';
 import { DOG_FRAMES } from './Pixel';
 
-// Byte, the site's dachshund, as a 3D voxel model and the visitor's guide.
-// In the hero he stands on a block platform next to Lucas's introduction and looks at the pointer.
-// Once the hero scrolls away he hops into the corner (the #byte-guide anchor) and walks along
-// with the page: legs trot while you scroll, he turns round when you scroll back up, and wags
-// his tail when you stop. Rendered at half resolution so it stays pixel art.
+// Byte, the site's dachshund, as a 3D voxel model that keeps the visitor company. No words.
+//  - Hero: he stands on a block platform (#byte-stage) and looks at the pointer.
+//  - Scrolling: he hops down and runs along the bottom of the screen, as far as you scroll;
+//    at an edge he turns round, and scrolling back up sends him the other way.
+//  - Section titles: when one comes into view he jumps up beside it (a [data-byte-spot] box),
+//    rides along with it, then jumps back down when it leaves.
+//  - Stop scrolling and he stops, turns to look at you and wags his tail.
+// The platform is drawn at half resolution (chunky pixel art); the small running dog is sharp.
 
 const COLORS: Record<string, string> = { o: '#e5804f', d: '#9a4f2c', k: '#141412', w: '#f3d9b8' };
-const PIXEL = 2; // CSS pixels per rendered pixel on the hero platform (the guide is drawn sharp)
-const MODEL_W = 19; // model footprint in world units, with margin, used to fit anchors
-const MODEL_H = 14;
+const MODEL_W = 17; // world units across the model, used to size it in CSS pixels
+const MODEL_H = 13;
+const LEG_PHASE = [0, Math.PI, Math.PI, 0]; // trot: diagonal legs move together
 
 type Voxel = { base: THREE.Vector3; leg: number; tail: number; head: boolean };
+type Mode = 'hero' | 'spot' | 'ground';
 
 function buildVoxels() {
   const rows = DOG_FRAMES[0];
@@ -21,7 +25,6 @@ function buildVoxels() {
   const width = Math.max(...rows.map((r) => r.length));
   const voxels: Voxel[] = [];
   const colors: THREE.Color[] = [];
-
   for (let y = 0; y < height; y++) {
     for (let x = 0; x < width; x++) {
       const key = rows[y][x];
@@ -31,11 +34,9 @@ function buildVoxels() {
       const depths = isLeg ? [-1, 1] : isTail ? [0] : [-1, 0, 1];
       for (const z of depths) {
         const c = key === 'k' && !isLeg && z === 0 ? 'o' : key;
-        // Four legs: back/front pairs, left/right sides.
-        const leg = isLeg ? (x < width / 2 ? 0 : 2) + (z < 0 ? 0 : 1) : -1;
         voxels.push({
           base: new THREE.Vector3(x - width / 2 + 0.5, height / 2 - y - 0.5, z),
-          leg,
+          leg: isLeg ? (x < width / 2 ? 0 : 2) + (z < 0 ? 0 : 1) : -1,
           tail: isTail ? 3 - x : 0,
           head: x >= 10 && y <= 4,
         });
@@ -47,13 +48,19 @@ function buildVoxels() {
 }
 
 const clamp01 = (v: number) => Math.min(1, Math.max(0, v));
-const smooth = (v: number) => {
-  const t = clamp01(v);
-  return t * t * (3 - 2 * t);
-};
+const easeInOut = (t: number) => (t < 0.5 ? 2 * t * t : 1 - Math.pow(-2 * t + 2, 2) / 2);
 const easeOutBack = (t: number) => 1 + 2.4 * Math.pow(t - 1, 3) + 1.4 * Math.pow(t - 1, 2);
-// Trot: diagonal legs move together.
-const LEG_PHASE = [0, Math.PI, Math.PI, 0];
+const triangle = (u: number) => {
+  const f = ((u % 2) + 2) % 2;
+  return f < 1 ? f : 2 - f;
+};
+/** Shortest way round between two angles. */
+const turnTowards = (from: number, to: number, k: number) => {
+  let d = (to - from) % (Math.PI * 2);
+  if (d > Math.PI) d -= Math.PI * 2;
+  if (d < -Math.PI) d += Math.PI * 2;
+  return from + d * k;
+};
 
 export default function VoxelDog({ reduced }: { reduced: boolean }) {
   const canvasRef = useRef<HTMLCanvasElement>(null);
@@ -77,8 +84,8 @@ export default function VoxelDog({ reduced }: { reduced: boolean }) {
     renderer.setClearColor(0x000000, 0);
 
     const scene = new THREE.Scene();
-    const camera = new THREE.PerspectiveCamera(30, 1, 0.1, 200);
-    camera.position.set(0, 0, 60);
+    const camera = new THREE.PerspectiveCamera(30, 1, 0.1, 400);
+    camera.position.set(0, 0, 80);
 
     scene.add(new THREE.HemisphereLight(0xfff1e0, 0x1a1b18, 1.4));
     const key = new THREE.DirectionalLight(0xffe6cc, 2.2);
@@ -95,13 +102,21 @@ export default function VoxelDog({ reduced }: { reduced: boolean }) {
     colors.forEach((c, i) => mesh.setColorAt(i, c));
     mesh.instanceMatrix.setUsage(THREE.DynamicDrawUsage);
 
-    const dog = new THREE.Group();
-    const body = new THREE.Group(); // bobs and turns inside `dog`, which only moves and scales
+    const dog = new THREE.Group(); // position and size
+    const body = new THREE.Group(); // turning, bobbing, tilting
     body.add(mesh);
     dog.add(body);
     scene.add(dog);
 
-    // Hero platform: a slab of dark blocks under the paws, gone once Byte becomes the guide.
+    const shadow = new THREE.Mesh(
+      new THREE.PlaneGeometry(13, 3.2),
+      new THREE.MeshBasicMaterial({ color: 0x000000, transparent: true, opacity: 0.4 }),
+    );
+    shadow.rotation.x = -Math.PI / 2;
+    shadow.position.y = -5.46;
+    dog.add(shadow); // stays on the ground when Byte jumps (moved below)
+
+    // The hero platform stays in the hero when Byte jumps off it.
     const slabCols = 16;
     const slabRows = 6;
     const slabMat = new THREE.MeshStandardMaterial({ roughness: 0.9, flatShading: true, transparent: true });
@@ -115,68 +130,79 @@ export default function VoxelDog({ reduced }: { reduced: boolean }) {
       slab.setMatrixAt(i, tmp.matrix);
       slab.setColorAt(i, new THREE.Color((cx + cz) % 2 ? '#3a3b35' : '#2e302b'));
     }
-    dog.add(slab);
+    const platform = new THREE.Group();
+    platform.add(slab);
+    scene.add(platform);
 
-    const shadow = new THREE.Mesh(
-      new THREE.PlaneGeometry(13, 3.2),
-      new THREE.MeshBasicMaterial({ color: 0x000000, transparent: true, opacity: 0.4 }),
-    );
-    shadow.rotation.x = -Math.PI / 2;
-    shadow.position.y = -5.46;
-    body.add(shadow);
-
-    const pointer = { x: 0, y: 0, tx: 0, ty: 0 };
-    let halfW = 1;
-    let halfH = 1;
-
+    let w = window.innerWidth;
+    let h = window.innerHeight;
+    let perPx = 1; // world units per CSS pixel at z = 0
     let sharp = false;
+
     const resize = () => {
-      const w = window.innerWidth;
-      const h = window.innerHeight;
-      renderer.setPixelRatio(sharp ? Math.min(window.devicePixelRatio, 2) : 1 / PIXEL);
+      w = window.innerWidth;
+      h = window.innerHeight;
+      renderer.setPixelRatio(sharp ? Math.min(window.devicePixelRatio, 2) : 0.5);
       renderer.setSize(w, h, false);
       camera.aspect = w / h;
       camera.updateProjectionMatrix();
-      halfH = Math.tan((camera.fov * Math.PI) / 360) * camera.position.z;
-      halfW = halfH * camera.aspect;
+      perPx = (2 * Math.tan((camera.fov * Math.PI) / 360) * camera.position.z) / h;
     };
+    const toWorld = (px: number, py: number, out: THREE.Vector3) => out.set((px - w / 2) * perPx, (h / 2 - py) * perPx, 0);
 
-    /** World position and scale that fit the model inside an element's box. */
-    const fit = (el: Element | null) => {
-      if (!el) return null;
-      const r = el.getBoundingClientRect();
-      if (!r.width || !r.height) return null;
-      const w = window.innerWidth;
-      const h = window.innerHeight;
-      return {
-        x: ((r.left + r.width / 2) / w) * 2 * halfW - halfW,
-        y: halfH - ((r.top + r.height / 2) / h) * 2 * halfH,
-        s: Math.min(((r.height / h) * 2 * halfH) / MODEL_H, ((r.width / w) * 2 * halfW) / MODEL_W),
-        bottom: r.bottom,
-      };
-    };
-
+    const pointer = { x: 0, y: 0, tx: 0, ty: 0 };
     const onPointer = (e: PointerEvent) => {
-      pointer.tx = (e.clientX / window.innerWidth) * 2 - 1;
-      pointer.ty = (e.clientY / window.innerHeight) * 2 - 1;
+      pointer.tx = (e.clientX / w) * 2 - 1;
+      pointer.ty = (e.clientY / h) * 2 - 1;
     };
 
     resize();
     window.addEventListener('resize', resize);
     if (!reduced) window.addEventListener('pointermove', onPointer, { passive: true });
 
-    let raf = 0;
-    let last = performance.now();
+    // --- Behaviour state (CSS pixel space; x, y are the centre of the dog) ---
+    const pos = { x: -200, y: -200, size: 150 };
+    let mode: Mode | null = null;
+    let spotEl: Element | null = null;
+    let jump: { x: number; y: number; size: number; t0: number; dur: number; height: number } | null = null;
     let lastScroll = window.scrollY;
-    let speed = 0; // smoothed scroll speed, px per frame
-    let moving = 0;
+    let lastScrollAt = 0;
+    let prevX = pos.x;
+    let speed = 0; // smoothed horizontal speed, px per frame
     let walk = 0;
-    let facing = 1; // 1 = walking down the page (to the right), -1 = back up
+    let facing = 1;
     let turn = -0.45;
-    let guide = -1; // set on the first frame
-
-    // Byte pops onto his platform when the intro hands over.
+    let last = performance.now();
     let appearAt = document.documentElement.dataset.intro === 'done' ? 0 : Infinity;
+    let platformAlpha = 1;
+    const v = new THREE.Vector3();
+
+    const runSize = () => (w >= 640 ? 150 : 104);
+
+    /** Where Byte wants to be right now, and how big. */
+    const pickTarget = () => {
+      const stage = document.getElementById('byte-stage')?.getBoundingClientRect();
+      if (stage && stage.width && stage.bottom > h * 0.55) {
+        const size = Math.min(stage.width, (stage.height * MODEL_W) / MODEL_H);
+        return { mode: 'hero' as Mode, x: stage.left + stage.width / 2, y: stage.top + stage.height / 2, size, el: null };
+      }
+      const size = runSize();
+      const dogH = (size * MODEL_H) / MODEL_W;
+      if (!reduced && w >= 640) {
+        for (const el of document.querySelectorAll('[data-byte-spot]')) {
+          const r = el.getBoundingClientRect();
+          if (r.width && r.top > 70 && r.bottom < h * 0.62) {
+            // Paws on the title's baseline.
+            return { mode: 'spot' as Mode, x: r.left + size / 2, y: r.bottom - dogH / 2 + dogH * 0.08, size, el };
+          }
+        }
+      }
+      const margin = size * 0.6;
+      const span = Math.max(1, w - margin * 2);
+      // Runs one screen-width for every ~1.2 screen-widths you scroll, turning at the edges.
+      const x = reduced ? w - margin : margin + triangle(window.scrollY / (span * 1.2)) * span;
+      return { mode: 'ground' as Mode, x, y: h - dogH / 2 + dogH * 0.04, size, el: null };
+    };
 
     const frame = () => {
       const now = performance.now();
@@ -186,70 +212,130 @@ export default function VoxelDog({ reduced }: { reduced: boolean }) {
 
       pointer.x += (pointer.tx - pointer.x) * 0.06;
       pointer.y += (pointer.ty - pointer.y) * 0.06;
+      if (window.scrollY !== lastScroll) {
+        lastScroll = window.scrollY;
+        lastScrollAt = now;
+      }
+      const idle = now - lastScrollAt > 1400;
 
-      const sy = window.scrollY;
-      const delta = sy - lastScroll;
-      lastScroll = sy;
-      speed += (delta - speed) * 0.2;
-      moving += ((reduced ? 0 : clamp01(Math.abs(speed) / 6)) - moving) * 0.15;
-      if (Math.abs(speed) > 0.6) facing = speed > 0 ? 1 : -1;
-      walk += dt * (5 + 9 * moving);
+      const target = pickTarget();
+      if (mode === null) {
+        pos.x = target.x;
+        pos.y = target.y;
+        pos.size = target.size;
+        prevX = pos.x;
+      } else if (target.mode !== mode || target.el !== spotEl) {
+        // Jump to the new place: platform, title or ground.
+        if (reduced) jump = null;
+        else {
+          const dist = Math.hypot(target.x - pos.x, target.y - pos.y);
+          jump = {
+            x: pos.x,
+            y: pos.y,
+            size: pos.size,
+            t0: now,
+            dur: Math.min(750, 380 + dist * 0.4),
+            height: Math.min(160, 50 + dist * 0.25),
+          };
+        }
+      }
+      mode = target.mode;
+      spotEl = target.el;
 
-      const stage = fit(document.getElementById('byte-stage'));
-      const corner = fit(document.getElementById('byte-guide'));
-      const h = window.innerHeight;
+      let lift = 0; // height off the ground in the middle of a jump
+      if (jump) {
+        const p = clamp01((now - jump.t0) / jump.dur);
+        const e = easeInOut(p);
+        pos.x = jump.x + (target.x - jump.x) * e;
+        pos.y = jump.y + (target.y - jump.y) * e;
+        pos.size = jump.size + (target.size - jump.size) * e;
+        lift = Math.sin(p * Math.PI) * jump.height;
+        if (p >= 1) jump = null;
+      } else if (reduced) {
+        pos.x = target.x;
+        pos.y = target.y;
+        pos.size = target.size;
+      } else {
+        const k = mode === 'ground' ? 0.2 : 0.5;
+        pos.x += (target.x - pos.x) * k;
+        pos.y += (target.y - pos.y) * 0.5;
+        pos.size += (target.size - pos.size) * 0.3;
+      }
 
-      // 0 while the hero platform is in view, 1 once it has scrolled away.
-      const target = stage ? smooth((h * 0.55 - stage.bottom) / (h * 0.4)) : 1;
-      guide = reduced || guide < 0 ? target : guide + (target - guide) * 0.12;
-      // Chunky pixels suit him big in the hero; small in the corner he needs every pixel.
-      if (guide > 0.6 !== sharp) {
-        sharp = guide > 0.6;
+      // Running speed comes from how far he actually moved sideways.
+      const dx = pos.x - prevX;
+      prevX = pos.x;
+      speed += (Math.abs(dx) - speed) * 0.25;
+      const running = reduced || jump ? 0 : clamp01(speed / 4);
+      if (Math.abs(dx) > 0.35) facing = dx > 0 ? 1 : -1;
+      walk += dt * (4 + 14 * running);
+
+      // Sharp rendering once he is small; chunky pixels on the platform.
+      if ((mode !== 'hero') !== sharp) {
+        sharp = mode !== 'hero';
         resize();
       }
 
-      const a = stage ?? corner;
-      const b = corner ?? stage;
-      if (!a || !b) {
+      const appear = appearAt === Infinity ? 0 : reduced ? 1 : clamp01((now - appearAt) / 650);
+      const pop = appear >= 1 ? 1 : easeOutBack(appear);
+      if (appear <= 0) {
         canvas.style.opacity = '0';
         if (!reduced) raf = requestAnimationFrame(frame);
         return;
       }
       canvas.style.opacity = '1';
 
-      const appear = appearAt === Infinity ? 0 : reduced ? 1 : clamp01((now - appearAt) / 650);
-      const pop = appear >= 1 ? 1 : easeOutBack(appear);
-      // A hop on the way between the platform and the corner.
-      const hop = Math.sin(guide * Math.PI) * 5;
-      const scale = a.s + (b.s - a.s) * guide;
-
-      dog.position.set(a.x + (b.x - a.x) * guide, a.y + (b.y - a.y) * guide + hop * scale, 0);
+      const scale = (pos.size * perPx) / MODEL_W;
+      toWorld(pos.x, pos.y - lift, v);
+      dog.position.copy(v);
       dog.scale.setScalar(Math.max(0.0001, scale * pop));
+      shadow.position.y = -5.46 - lift * perPx / Math.max(scale, 0.0001);
+      (shadow.material as THREE.MeshBasicMaterial).opacity = 0.4 * (1 - clamp01(lift / 120));
 
-      // In the hero he looks at the pointer; as the guide he faces the way you scroll.
-      const heroTurn = -0.45 + pointer.x * 0.5;
-      const guideTurn = facing > 0 ? -0.35 : Math.PI + 0.35;
-      const want = heroTurn + (guideTurn - heroTurn) * guide;
-      turn += (want - turn) * (reduced ? 1 : 0.1);
-      body.rotation.set(0.1 + pointer.y * 0.12 * (1 - guide), turn, 0);
-      body.position.y = Math.abs(Math.sin(walk)) * 0.35 * moving;
+      // Which way he looks.
+      let want: number;
+      if (mode === 'hero' && !jump) want = -0.45 + pointer.x * 0.5;
+      else if (mode === 'spot' && !jump) want = Math.PI + 0.55; // towards the title, face showing
+      else if (idle && !jump) want = -1.15; // stopped: turns to look at you
+      else want = facing > 0 ? -0.22 : Math.PI + 0.22;
+      turn = reduced ? want : turnTowards(turn, want, 0.12);
+      const pitch = jump ? Math.cos(clamp01((now - jump.t0) / jump.dur) * Math.PI) * 0.25 * facing : 0;
+      body.rotation.set(mode === 'hero' ? 0.1 + pointer.y * 0.12 : 0.05, turn, pitch);
+      body.position.y = Math.abs(Math.sin(walk)) * 0.45 * running;
 
-      slabMat.opacity = 1 - smooth(guide * 2.5);
-      slab.visible = slabMat.opacity > 0.01;
-      slab.position.y = -guide * 4;
+      // Platform: fixed to the hero stage.
+      const stage = document.getElementById('byte-stage')?.getBoundingClientRect();
+      // The platform belongs to Byte: it fades out when he jumps off and back when he returns.
+      const wantPlatform = mode === 'hero' ? 1 : 0;
+      platformAlpha = reduced ? wantPlatform : platformAlpha + (wantPlatform - platformAlpha) * 0.12;
+      slabMat.opacity = platformAlpha * pop;
+      platform.visible = Boolean(stage && stage.bottom > 0 && stage.top < h) && slabMat.opacity > 0.01;
+      if (stage && platform.visible) {
+        const size = Math.min(stage.width, (stage.height * MODEL_W) / MODEL_H);
+        toWorld(stage.left + stage.width / 2, stage.top + stage.height / 2, v);
+        platform.position.copy(v);
+        platform.scale.setScalar((size * perPx) / MODEL_W);
+        platform.rotation.set(0.1 + pointer.y * 0.12, -0.45 + pointer.x * 0.5, 0);
+      }
 
-      const wag = (1 - moving) * (0.7 + 0.3 * Math.sin(t * 0.7));
+      const wag = jump ? 0.3 : 1 - running * 0.6;
+      const wagSpeed = idle ? 14 : 10;
       for (let i = 0; i < voxels.length; i++) {
-        const v = voxels[i];
-        tmp.position.copy(v.base);
+        const vx = voxels[i];
+        tmp.position.copy(vx.base);
         if (!reduced) {
-          if (v.leg >= 0) {
-            const p = walk * 2 + LEG_PHASE[v.leg];
-            tmp.position.x += Math.sin(p) * 0.45 * moving;
-            tmp.position.y += Math.max(0, Math.cos(p)) * 0.5 * moving;
+          if (vx.leg >= 0) {
+            if (jump) {
+              // Legs stretched out front and back mid-air.
+              tmp.position.x += (vx.leg < 2 ? -0.4 : 0.4) * Math.sin(clamp01((now - jump.t0) / jump.dur) * Math.PI);
+            } else {
+              const p = walk * 2 + LEG_PHASE[vx.leg];
+              tmp.position.x += Math.sin(p) * 0.5 * running;
+              tmp.position.y += Math.max(0, Math.cos(p)) * 0.55 * running;
+            }
           }
-          if (v.tail) tmp.position.z += Math.sin(t * 12) * 0.3 * v.tail * wag;
-          if (v.head) tmp.position.y += Math.sin(walk * 2 + 0.6) * 0.12 * moving;
+          if (vx.tail) tmp.position.z += Math.sin(t * wagSpeed) * 0.3 * vx.tail * wag;
+          if (vx.head) tmp.position.y += Math.sin(walk * 2 + 0.6) * 0.14 * running;
         }
         tmp.updateMatrix();
         mesh.setMatrixAt(i, tmp.matrix);
@@ -260,6 +346,7 @@ export default function VoxelDog({ reduced }: { reduced: boolean }) {
       if (!reduced) raf = requestAnimationFrame(frame);
     };
 
+    let raf = 0;
     const onIntro = () => {
       appearAt = performance.now();
       if (reduced) frame();
@@ -283,7 +370,6 @@ export default function VoxelDog({ reduced }: { reduced: boolean }) {
     } else {
       raf = requestAnimationFrame(frame);
     }
-
     ready('ready');
 
     return () => {

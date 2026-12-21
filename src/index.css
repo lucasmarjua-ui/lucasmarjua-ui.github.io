@@ -296,3 +296,61 @@ svg.pixelated {
     transform: none;
   }
 }
+
+/* Project screenshots: block wipe between images (see sections/Projects.tsx). */
+@keyframes wipe-in {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+@keyframes wipe-out {
+  from {
+    opacity: 1;
+  }
+  to {
+    opacity: 0;
+  }
+}
+
+.shot-in {
+  animation: shot-in 700ms cubic-bezier(0.2, 0.8, 0.2, 1) both;
+}
+
+@keyframes shot-in {
+  from {
+    transform: scale(1.06);
+  }
+}
+
+/* Project card stack (wide screens): the layer that sinks back as the next card covers it. */
+.stack-layer {
+  will-change: transform, filter;
+}
+
+/* Narrow screens: each project card swings up into place in 3D as it arrives. */
+@media (max-width: 1023px) {
+  .card-enter {
+    opacity: 0;
+    transform: perspective(900px) translateY(48px) rotateX(18deg);
+    transform-origin: 50% 100%;
+  }
+
+  .card-enter.card-entered {
+    opacity: 1;
+    transform: none;
+    transition:
+      opacity 500ms ease,
+      transform 800ms cubic-bezier(0.2, 0.8, 0.2, 1);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .card-enter {
+    opacity: 1 !important;
+    transform: none !important;
+  }
+}

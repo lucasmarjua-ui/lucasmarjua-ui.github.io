@@ -2,11 +2,12 @@ import { useEffect, useMemo, useState } from 'react';
 import { useSecrets } from '../secrets';
 import { Dog } from './Pixel';
 
-// Opening presentation: Byte runs in, introduces himself and Lucas, then the screen breaks into
-// blocks that drop away to reveal the hero. Plays once per session; skipped under reduced motion.
+// Opening presentation: Lucas's name types out while Byte runs in underneath it, then the screen
+// breaks into blocks that drop away to reveal the hero. Plays once per session; skipped under reduced motion.
 
 const SEEN_KEY = 'lm-intro-seen';
-const LINES = ["Hi, I'm Byte.", 'Let me introduce you to Lucas.'];
+const NAME = 'Lucas Martinez';
+const ROLE = 'Junior software developer';
 const COLS = 16;
 const ROWS = 10;
 const MIN_MS = 3400; // shortest the intro runs, so the lines can be read
@@ -48,7 +49,7 @@ export default function Intro() {
   const [elapsed, setElapsed] = useState(0);
   const [byteReady, setByteReady] = useState(() => Boolean(document.documentElement.dataset.byte));
   const { unlock } = useSecrets();
-  const total = LINES.join(' ').length;
+  const total = NAME.length;
   const delays = useMemo(() => Array.from({ length: COLS * ROWS }, () => Math.round(Math.random() * 520)), []);
 
   // Hand over straight away when the intro doesn't play.
@@ -82,14 +83,14 @@ export default function Intro() {
   }, [stage]);
 
   useEffect(() => {
-    if (stage === 'run' && elapsed > 1150) setStage('talk');
+    if (stage === 'run' && elapsed > 900) setStage('talk');
     if (stage === 'talk' && elapsed > MIN_MS && (byteReady || elapsed > MAX_WAIT_MS)) setStage('exit');
   }, [stage, elapsed, byteReady]);
 
   // Typing the speech bubble.
   useEffect(() => {
     if (stage !== 'talk') return;
-    const id = window.setInterval(() => setTyped((n) => (n >= total ? n : n + 1)), 38);
+    const id = window.setInterval(() => setTyped((n) => (n >= total ? n : n + 1)), 70);
     return () => window.clearInterval(id);
   }, [stage, total]);
 
@@ -121,13 +122,6 @@ export default function Intro() {
 
   const running = stage === 'run';
   const progress = Math.min(100, Math.round((elapsed / MIN_MS) * (byteReady ? 100 : 90)));
-  let left = typed;
-  const shown = LINES.map((line) => {
-    const part = line.slice(0, Math.max(0, left));
-    left -= line.length + 1;
-    return part;
-  });
-
   return (
     <div className="fixed inset-0 z-[60]" role="dialog" aria-modal="true" aria-label="Intro">
       {/* The blocks that fall away on exit. */}
@@ -149,37 +143,39 @@ export default function Intro() {
         className={`relative flex h-full flex-col items-center justify-center px-6 transition-opacity duration-200 ${stage === 'exit' ? 'opacity-0' : ''}`}
       >
         <p className="sr-only">
-          {LINES.join(' ')} Lucas Martinez, junior software developer.
+          {NAME}, {ROLE.toLowerCase()}.
         </p>
 
-        <div aria-hidden="true" className="relative h-24 w-full max-w-xl">
-          <div
-            className={`absolute -top-24 left-1/2 w-max -translate-x-1/2 border-2 border-cream bg-cream px-4 py-3 text-xs uppercase tracking-[0.1em] text-ink transition-opacity sm:text-sm ${
-              stage === 'talk' ? 'opacity-100' : 'opacity-0'
+        <div aria-hidden="true" className="w-full max-w-3xl text-center">
+          <p className="extrude min-h-[1.1em] text-[clamp(2rem,7vw,4.5rem)] uppercase leading-none tracking-[0.06em] text-cream">
+            {NAME.slice(0, typed)}
+            {stage === 'talk' && typed < total && <span className="cursor-blink text-leaf">_</span>}
+          </p>
+          <p
+            className={`mt-5 text-xs uppercase tracking-[0.16em] text-muted transition-opacity duration-500 sm:text-sm ${
+              typed >= total ? 'opacity-100' : 'opacity-0'
             }`}
           >
-            {shown.map((s, i) => (
-              <span key={i} className="block min-h-[1.4em]">
-                {s}
-              </span>
-            ))}
-            <span className="absolute -bottom-[10px] left-1/2 h-0 w-0 -translate-x-1/2 border-x-[8px] border-t-[10px] border-x-transparent border-t-cream" />
-          </div>
+            {ROLE}
+          </p>
+        </div>
+
+        <div aria-hidden="true" className="relative mt-14 h-20 w-full max-w-xl">
           <div
             className="absolute bottom-0"
             style={{
-              left: running ? `${Math.min(1, elapsed / 1100) * 50}%` : '50%',
+              left: running ? `${Math.min(1, elapsed / 900) * 50}%` : '50%',
               transform: `translateX(-50%) translateY(${running ? -(frame % 2) * 3 : 0}px)`,
               transition: 'left 110ms linear',
             }}
           >
-            <Dog frame={running ? frame : 0} size={6} />
+            <Dog frame={running ? frame : 0} size={5} />
           </div>
         </div>
         <div aria-hidden="true" className="h-[3px] w-full max-w-xl bg-line" />
 
         <div aria-hidden="true" className="mt-10 flex w-full max-w-xl items-center justify-between gap-4 text-[0.65rem] uppercase tracking-[0.12em] text-muted">
-          <span>Lucas Martinez · Portfolio</span>
+          <span>Portfolio</span>
           <span className="text-cream">{String(progress).padStart(3, ' ')}%</span>
         </div>
       </div>
